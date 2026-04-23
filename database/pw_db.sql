@@ -4,6 +4,30 @@ CREATE SCHEMA IF NOT EXISTS `pw_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb
 USE `pw_db`;
 
 -- -----------------------------------------------------
+-- Migration Safety For Existing Databases
+-- -----------------------------------------------------
+ALTER TABLE `pw_db`.`user`
+  ADD COLUMN IF NOT EXISTS `user_status` TINYINT(1) NOT NULL DEFAULT 0;
+
+ALTER TABLE `pw_db`.`media`
+  ADD COLUMN IF NOT EXISTS `media_status` TINYINT(1) NOT NULL DEFAULT 0;
+
+ALTER TABLE `pw_db`.`blog`
+  ADD COLUMN IF NOT EXISTS `blog_status` TINYINT(1) NOT NULL DEFAULT 0;
+
+ALTER TABLE `pw_db`.`certification`
+  ADD COLUMN IF NOT EXISTS `certification_status` TINYINT(1) NOT NULL DEFAULT 0;
+
+ALTER TABLE `pw_db`.`lecture`
+  ADD COLUMN IF NOT EXISTS `lecture_status` TINYINT(1) NOT NULL DEFAULT 0;
+
+ALTER TABLE `pw_db`.`post`
+  ADD COLUMN IF NOT EXISTS `post_status` TINYINT(1) NOT NULL DEFAULT 0;
+
+ALTER TABLE `pw_db`.`project`
+  ADD COLUMN IF NOT EXISTS `project_status` TINYINT(1) NOT NULL DEFAULT 0;
+
+-- -----------------------------------------------------
 -- Table `pw_db`.`user`
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `pw_db`.`user` (
@@ -11,6 +35,8 @@ CREATE TABLE IF NOT EXISTS `pw_db`.`user` (
   `username` VARCHAR(45) NOT NULL,
   `email` VARCHAR(255) NOT NULL,
   `password_hash` VARCHAR(255) NOT NULL,
+  `user_role` ENUM('user','admin') NOT NULL DEFAULT 'user',
+  `user_status` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `deleted_at` DATETIME NULL,
   PRIMARY KEY (`user_id`),
@@ -27,6 +53,7 @@ CREATE TABLE IF NOT EXISTS `pw_db`.`media` (
   `file_name` VARCHAR(150) NOT NULL,
   `media_type` VARCHAR(45) NOT NULL,
   `file_size_bytes` INT UNSIGNED NOT NULL,
+  `media_status` TINYINT(1) NOT NULL DEFAULT 0,
   `uploaded_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `deleted_at` DATETIME NULL,
   PRIMARY KEY (`media_id`)
@@ -40,6 +67,7 @@ CREATE TABLE IF NOT EXISTS `pw_db`.`blog` (
   `user_id` INT NOT NULL,
   `title` VARCHAR(150) NOT NULL,
   `description` TEXT NULL,
+  `blog_status` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `deleted_at` DATETIME NULL,
   PRIMARY KEY (`blog_id`),
@@ -62,6 +90,7 @@ CREATE TABLE IF NOT EXISTS `pw_db`.`certification` (
   `issue_date` DATE NOT NULL,
   `expiration_date` DATE NULL,
   `cert_url` VARCHAR(512) NULL,
+  `certification_status` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `deleted_at` DATETIME NULL,
   PRIMARY KEY (`cert_id`),
@@ -102,6 +131,7 @@ CREATE TABLE IF NOT EXISTS `pw_db`.`lecture` (
   `title` VARCHAR(150) NOT NULL,
   `content` TEXT NULL,
   `order_index` INT NOT NULL DEFAULT 0,
+  `lecture_status` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `deleted_at` DATETIME NULL,
   PRIMARY KEY (`lecture_id`),
@@ -124,6 +154,7 @@ CREATE TABLE IF NOT EXISTS `pw_db`.`post` (
   `slug` VARCHAR(255) NOT NULL,
   `content` TEXT NOT NULL,
   `publish_state` ENUM('draft', 'published') NOT NULL DEFAULT 'draft',
+  `post_status` TINYINT(1) NOT NULL DEFAULT 0,
   `published_at` DATETIME NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `deleted_at` DATETIME NULL,
@@ -149,6 +180,7 @@ CREATE TABLE IF NOT EXISTS `pw_db`.`project` (
   `live_url` VARCHAR(512) NULL,
   `start_date` DATE NULL,
   `end_date` DATE NULL,
+  `project_status` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `deleted_at` DATETIME NULL,
   PRIMARY KEY (`project_id`),
