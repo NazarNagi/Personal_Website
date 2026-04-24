@@ -38,8 +38,8 @@ class PivotRepository
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([
-            ':post_id'  => $postId,
-            ':media_id' => $mediaId
+            ':postId'  => $postId,
+            ':mediaId' => $mediaId
         ]);
     }
 
@@ -70,14 +70,14 @@ class PivotRepository
     // attachMediaToCourse(courseId, mediaId, isThumbnail = 0)
     public function attachMediaToCourse($courseId, $mediaId, $isThumbnail = 0)
     {
-        $sql = 'INSERT INTO course_media(course_id,media_id,isThumbnail) 
+        $sql = 'INSERT INTO course_media(course_id,media_id,is_thumbnail) 
                     VALUES(:courseId,:mediaId,:isThumbnail)';
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
             ':courseId' => $courseId,
             ':mediaId' => $mediaId,
-            ':isFeatured' => (int) $isThumbnail
+            ':isThumbnail' => (int) $isThumbnail
         ]);
 
         return $success;
@@ -118,7 +118,7 @@ class PivotRepository
     // attachMediaToLecture(lectureId, mediaId, mediaRole = null)
     public function attachMediaToLecture($lectureId, $mediaId, $mediaRole = null)
     {
-        $sql = 'INSERT INTO lecture_media(lectureId,mediaId,mediaRole) 
+        $sql = 'INSERT INTO lecture_media(lecture_id,media_id,media_role) 
                     VALUES(:lectureId,:mediaId,:mediaRole)';
         $stmt = $this->pdo->prepare($sql);
 
@@ -166,7 +166,7 @@ class PivotRepository
     // attachMediaToCertification(certId, mediaId)
     public function attachMediaToCertification($certId, $mediaId)
     {
-        $sql = 'INSERT INTO certification_media(certId,mediaId) 
+        $sql = 'INSERT INTO certification_media(cert_id,media_id) 
                     VALUES(:certId,:mediaId)';
         $stmt = $this->pdo->prepare($sql);
 
@@ -215,33 +215,33 @@ class PivotRepository
     public function mentionProjectInPost($postId, $projectId, $mentionContext = null)
     {
         $sql = 'INSERT INTO post_project_mention (post_id, project_id, mention_context) 
-                VALUES (:post_id, :project_id, :mention_context)';
+                VALUES (:postId, :projectId, :mentionContext)';
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([
-            ':post_id'         => $postId,
-            ':project_id'      => $projectId,
-            ':mention_context' => $mentionContext
+            ':postId'         => $postId,
+            ':projectId'      => $projectId,
+            ':mentionContext' => $mentionContext
         ]);
     }
 
     // unmentionProjectInPost(postId, projectId)
     public function unmentionProjectInPost($postId, $projectId)
     {
-        $sql = 'DELETE FROM post_project_mention WHERE post_id = :post_id AND project_id = :project_id';
+        $sql = 'DELETE FROM post_project_mention WHERE post_id = :postId AND project_id = :projectId';
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([
-            ':post_id'    => $postId,
-            ':project_id' => $projectId
+            ':postId'    => $postId,
+            ':projectId' => $projectId
         ]);
     }
     // listMentionedProjects(postId)
     public function listMentionedProjects($postId)
     {
-        $sql = 'SELECT * FROM post_project_mention WHERE post_id = :post_id';
+        $sql = 'SELECT * FROM post_project_mention WHERE post_id = :postId';
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':post_id' => $postId]);
+        $stmt->execute([':postId' => $postId]);
 
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
         $pivots = [];
