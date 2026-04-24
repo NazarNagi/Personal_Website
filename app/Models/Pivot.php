@@ -96,6 +96,7 @@ class Pivot
         return new self(null, null, null, $post_id, $project_id, null, 0, 0, null, $mention_context, null, $mentioned_at);
     }
 
+    //IDs
     public function getCertId()
     {
         return $this->cert_id;
@@ -125,6 +126,7 @@ class Pivot
     {
         return $this->media_id;
     }
+
 
     public function getIsThumbnail()
     {
@@ -156,6 +158,7 @@ class Pivot
         return $this->mentioned_at;
     }
 
+    //Set IDs
     public function setCertId($cert_id)
     {
         $this->cert_id = $cert_id;
@@ -186,6 +189,7 @@ class Pivot
         $this->media_id = $media_id;
     }
 
+    
     public function setIsThumbnail($is_thumbnail)
     {
         $this->is_thumbnail = (int) $is_thumbnail;

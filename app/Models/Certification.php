@@ -24,7 +24,7 @@ class Certification
         $cert_id = null,
         $created_at = null,
         $deleted_at = null,
-        $certification_status = 0
+        $certification_status = 1
     ) {
         $this->cert_id = $cert_id;
         $this->user_id = $user_id;
@@ -166,18 +166,18 @@ class Certification
 
     public function softDelete()
     {
-        $this->setCertificationStatus(1);
+        $this->setCertificationStatus(0);
         $this->setDeletedAt(date('Y-m-d H:i:s'));
     }
 
     public function restore()
     {
-        $this->setCertificationStatus(0);
+        $this->setCertificationStatus(1);
         $this->setDeletedAt(null);
     }
 
     public function isDeleted()
     {
-        return (int) $this->certification_status === 1 || $this->deleted_at !== null;
+        return (int) $this->certification_status === 0 || $this->deleted_at !== null;
     }
 }

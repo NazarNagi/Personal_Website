@@ -24,7 +24,7 @@ class Post
         $post_id = null,
         $created_at = null,
         $deleted_at = null,
-        $post_status = 0
+        $post_status = 1
     ) {
         $this->post_id = $post_id;
         $this->blog_id = $blog_id;
@@ -178,19 +178,19 @@ class Post
 
     public function softDelete()
     {
-        $this->setPostStatus(1);
+        $this->setPostStatus(0);
         $this->setDeletedAt(date('Y-m-d H:i:s'));
     }
 
     public function restore()
     {
-        $this->setPostStatus(0);
+        $this->setPostStatus(1);
         $this->setDeletedAt(null);
     }
 
     public function isDeleted()
     {
-        return (int) $this->post_status === 1 || $this->deleted_at !== null;
+        return (int) $this->post_status === 0 || $this->deleted_at !== null;
     }
 
     public function isPublished()

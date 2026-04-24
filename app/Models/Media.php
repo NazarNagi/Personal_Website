@@ -12,7 +12,7 @@ class Media
     private $uploaded_at;
     private $deleted_at;
 
-    public function __construct($file_url, $file_name, $media_type, $file_size_bytes, $media_id = null, $uploaded_at = null, $deleted_at = null, $media_status = 0)
+    public function __construct($file_url, $file_name, $media_type, $file_size_bytes, $media_id = null, $uploaded_at = null, $deleted_at = null, $media_status = 1)
     {
         $this->media_id = $media_id;
         $this->file_url = $file_url;
@@ -111,18 +111,18 @@ class Media
 
     public function softDelete()
     {
-        $this->setMediaStatus(1);
+        $this->setMediaStatus(0);
         $this->setDeletedAt(date('Y-m-d H:i:s'));
     }
 
     public function restore()
     {
-        $this->setMediaStatus(0);
+        $this->setMediaStatus(1);
         $this->setDeletedAt(null);
     }
 
     public function isDeleted()
     {
-        return (int) $this->media_status === 1 || $this->deleted_at !== null;
+        return (int) $this->media_status === 0 || $this->deleted_at !== null;
     }
 }

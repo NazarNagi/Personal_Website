@@ -11,7 +11,7 @@ class Blog
 	private $created_at;
 	private $deleted_at;
 
-	public function __construct($user_id, $title, $description = null, $blog_id = null, $created_at = null, $deleted_at = null, $blog_status = 0)
+	public function __construct($user_id, $title, $description = null, $blog_id = null, $created_at = null, $deleted_at = null, $blog_status = 1)
 	{
 		$this->blog_id = $blog_id;
 		$this->user_id = $user_id;
@@ -99,19 +99,18 @@ class Blog
 
 	public function softDelete()
 	{
-		$this->setBlogStatus(1);
+		$this->setBlogStatus(0);
 		$this->setDeletedAt(date('Y-m-d H:i:s'));
 	}
 
 	public function restore()
 	{
-		$this->setBlogStatus(0);
+		$this->setBlogStatus(1);
 		$this->setDeletedAt(null);
 	}
 
 	public function isDeleted()
 	{
-		return (int) $this->blog_status === 1 || $this->deleted_at !== null;
+		return (int) $this->blog_status === 0 || $this->deleted_at !== null;
 	}
 }
-

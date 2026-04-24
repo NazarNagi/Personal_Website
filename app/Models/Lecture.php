@@ -12,7 +12,7 @@ class Lecture
     private $created_at;
     private $deleted_at;
 
-    public function __construct($course_id, $title, $content = null, $order_index = 0, $lecture_id = null, $created_at = null, $deleted_at = null, $lecture_status = 0)
+    public function __construct($course_id, $title, $content = null, $order_index = 0, $lecture_id = null, $created_at = null, $deleted_at = null, $lecture_status = 1)
     {
         $this->lecture_id = $lecture_id;
         $this->course_id = $course_id;
@@ -111,18 +111,18 @@ class Lecture
 
     public function softDelete()
     {
-        $this->setLectureStatus(1);
+        $this->setLectureStatus(0);
         $this->setDeletedAt(date('Y-m-d H:i:s'));
     }
 
     public function restore()
     {
-        $this->setLectureStatus(0);
+        $this->setLectureStatus(1);
         $this->setDeletedAt(null);
     }
 
     public function isDeleted()
     {
-        return (int) $this->lecture_status === 1 || $this->deleted_at !== null;
+        return (int) $this->lecture_status === 0 || $this->deleted_at !== null;
     }
 }

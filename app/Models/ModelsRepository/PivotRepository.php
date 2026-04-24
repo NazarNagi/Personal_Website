@@ -1,0 +1,259 @@
+<?php
+require_once __DIR__ . '/../Pivot.php';
+
+class PivotRepository
+{
+    private $pdo;
+
+    public function __construct($pdo)
+    {
+        $this->pdo = $pdo;
+    }
+
+
+    // You can keep one PivotRepository with clear methods per table.
+
+    // attachMediaToPost(postId, mediaId, isFeatured = 0)
+    public function attachMediaToPost($postId, $mediaId, $isFeatured = 0)
+    {
+        $sql = 'INSERT INTO post_media(post_id,media_id,is_featured_image) 
+                    VALUES(:postId,:mediaId,:isFeatured)';
+        $stmt = $this->pdo->prepare($sql);
+
+        $success = $stmt->execute([
+            ':postId' => $postId,
+            ':mediaId' => $mediaId,
+            ':isFeatured' => (int) $isFeatured
+        ]);
+
+        return $success;
+    }
+
+    // detachMediaFromPost(postId, mediaId)
+    public function detachMediaFromPost($postId, $mediaId)
+    {
+        $sql = 'DELETE FROM post_media
+                WHERE post_id = :postId
+                AND media_id = :mediaId';
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([
+            ':post_id'  => $postId,
+            ':media_id' => $mediaId
+        ]);
+    }
+
+    // listPostMedia(postId)
+    public function listPostMedia($postId)
+    {
+        $sql = 'SELECT * 
+                FROM post_media
+                WHERE post_id = :postId';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':postId' => $postId]);
+
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $pivots = [];
+
+        foreach ($results as $row) {
+            $pivots[] = Pivot::fromPostMedia(
+                $row['post_id'],
+                $row['media_id'],
+                $row['is_featured_image'],
+                $row['attached_at']
+            );
+        }
+        return $pivots;
+    }
+
+    // attachMediaToCourse(courseId, mediaId, isThumbnail = 0)
+    public function attachMediaToCourse($courseId, $mediaId, $isThumbnail = 0)
+    {
+        $sql = 'INSERT INTO course_media(course_id,media_id,isThumbnail) 
+                    VALUES(:courseId,:mediaId,:isThumbnail)';
+        $stmt = $this->pdo->prepare($sql);
+
+        $success = $stmt->execute([
+            ':courseId' => $courseId,
+            ':mediaId' => $mediaId,
+            ':isFeatured' => (int) $isThumbnail
+        ]);
+
+        return $success;
+    }
+
+    // detachMediaFromCourse(courseId, mediaId)
+    public function detachMediaFromCourse($courseId, $mediaId)
+    {
+        $sql = 'DELETE FROM course_media WHERE course_id = :courseId AND media_id = :mediaId';
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([
+            ':courseId' => $courseId,
+            ':mediaId'  => $mediaId
+        ]);
+    }
+    // listCourseMedia(courseId)
+    public function listCourseMedia($courseId)
+    {
+        $sql = 'SELECT * FROM course_media WHERE course_id = :course_id';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':course_id' => $courseId]);
+
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $pivots = [];
+
+        foreach ($results as $row) {
+            $pivots[] = Pivot::fromCourseMedia(
+                $row['course_id'],
+                $row['media_id'],
+                $row['is_thumbnail'],
+                $row['attached_at']
+            );
+        }
+        return $pivots;
+    }
+
+    // attachMediaToLecture(lectureId, mediaId, mediaRole = null)
+    public function attachMediaToLecture($lectureId, $mediaId, $mediaRole = null)
+    {
+        $sql = 'INSERT INTO lecture_media(lectureId,mediaId,mediaRole) 
+                    VALUES(:lectureId,:mediaId,:mediaRole)';
+        $stmt = $this->pdo->prepare($sql);
+
+        $success = $stmt->execute([
+            ':lectureId' => $lectureId,
+            ':mediaId' => $mediaId,
+            ':mediaRole' => $mediaRole
+        ]);
+
+        return $success;
+    }
+
+    // detachMediaFromLecture(lectureId, mediaId)
+    public function detachMediaFromLecture($lectureId, $mediaId)
+    {
+        $sql = 'DELETE FROM lecture_media WHERE lecture_id = :lecture_id AND media_id = :media_id';
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([
+            ':lecture_id' => $lectureId,
+            ':media_id'   => $mediaId
+        ]);
+    }
+
+    // listLectureMedia(lectureId)
+    public function listLectureMedia($lectureId)
+    {
+        $sql = 'SELECT * FROM lecture_media WHERE lecture_id = :lecture_id';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':lecture_id' => $lectureId]);
+
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $pivots = [];
+
+        foreach ($results as $row) {
+            $pivots[] = Pivot::fromLectureMedia(
+                $row['lecture_id'],
+                $row['media_id'],
+                $row['media_role'],
+                $row['attached_at']
+            );
+        }
+        return $pivots;
+    }
+    // attachMediaToCertification(certId, mediaId)
+    public function attachMediaToCertification($certId, $mediaId)
+    {
+        $sql = 'INSERT INTO certification_media(certId,mediaId) 
+                    VALUES(:certId,:mediaId)';
+        $stmt = $this->pdo->prepare($sql);
+
+        $success = $stmt->execute([
+            ':certId' => $certId,
+            ':mediaId' => $mediaId
+        ]);
+
+        return $success;
+    }
+
+    // detachMediaFromCertification(certId, mediaId)
+    public function detachMediaFromCertification($certId, $mediaId)
+    {
+        $sql = 'DELETE FROM certification_media WHERE cert_id = :certId AND media_id = :mediaId';
+        $stmt = $this->pdo->prepare($sql);
+
+        $success = $stmt->execute([
+            ':certId' => $certId,
+            ':mediaId' => $mediaId
+        ]);
+
+        return $success;
+    }
+
+    // listCertificationMedia(certId)
+    public function listCertificationMedia($certId)
+    {
+        $sql = 'SELECT * FROM certification_media WHERE cert_id = :cert_id';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':cert_id' => $certId]);
+
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $pivots = [];
+
+        foreach ($results as $row) {
+            $pivots[] = Pivot::fromCertificationMedia(
+                $row['cert_id'],
+                $row['media_id'],
+                $row['attached_at']
+            );
+        }
+        return $pivots;
+    }
+    // mentionProjectInPost(postId, projectId, mentionContext = null)
+    public function mentionProjectInPost($postId, $projectId, $mentionContext = null)
+    {
+        $sql = 'INSERT INTO post_project_mention (post_id, project_id, mention_context) 
+                VALUES (:post_id, :project_id, :mention_context)';
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([
+            ':post_id'         => $postId,
+            ':project_id'      => $projectId,
+            ':mention_context' => $mentionContext
+        ]);
+    }
+
+    // unmentionProjectInPost(postId, projectId)
+    public function unmentionProjectInPost($postId, $projectId)
+    {
+        $sql = 'DELETE FROM post_project_mention WHERE post_id = :post_id AND project_id = :project_id';
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([
+            ':post_id'    => $postId,
+            ':project_id' => $projectId
+        ]);
+    }
+    // listMentionedProjects(postId)
+    public function listMentionedProjects($postId)
+    {
+        $sql = 'SELECT * FROM post_project_mention WHERE post_id = :post_id';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':post_id' => $postId]);
+
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $pivots = [];
+
+        foreach ($results as $row) {
+            $pivots[] = Pivot::fromPostProjectMention(
+                $row['post_id'],
+                $row['project_id'],
+                $row['mention_context'],
+                $row['mentioned_at']
+            );
+        }
+        return $pivots;
+    }
+}

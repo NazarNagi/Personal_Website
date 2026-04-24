@@ -23,7 +23,7 @@ class Project
         $live_url = null,
         $start_date = null,
         $end_date = null,
-        $project_status = 0,
+        $project_status = 1,
         $project_id = null,
         $created_at = null,
         $deleted_at = null
@@ -181,23 +181,23 @@ class Project
 
     public function softDelete()
     {
-        $this->setProjectStatus(1);
+        $this->setProjectStatus(0);
         $this->setDeletedAt(date('Y-m-d H:i:s'));
     }
 
     public function restore()
     {
-        $this->setProjectStatus(0);
+        $this->setProjectStatus(1);
         $this->setDeletedAt(null);
     }
 
     public function isDeleted()
     {
-        return (int) $this->project_status === 1;
+        return (int) $this->project_status === 0;
     }
 
     public function isActive()
     {
-        return (int) $this->project_status === 0;
+        return (int) $this->project_status === 1;
     }
 }

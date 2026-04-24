@@ -12,7 +12,7 @@ class User
     private $deleted_at;
     private $user_status;
 
-    private function __construct($username, $email, $password_hash, $user_role = 'user', $user_id = null, $created_at = null, $user_status = 0, $deleted_at = null)
+    private function __construct($username, $email, $password_hash, $user_role = 'user', $user_id = null, $created_at = null, $user_status = 1, $deleted_at = null)
     {
         $this->user_id = $user_id;
         $this->username = $username;
@@ -24,9 +24,9 @@ class User
         $this->user_status = (int) $user_status;
     }
 
-    public static function registerUser($username, $email, $user_password, $user_role = 'user', $user_status = 0)
+    public static function registerUser($username, $email, $user_password, $user_role = 'user', $user_status = 1)
     {
-        $password_hash = password_hash($user_password, PASSWORD_DEFAULT);
+        $password_hash = self::hashPassword($user_password);
         return new self($username, $email, $password_hash, $user_role, null, null, $user_status, null);
     }
 
@@ -36,7 +36,7 @@ class User
     }
 
     // Getters
-    public function getUserId()
+    public function getId()
     {
         return $this->user_id;
     }
@@ -51,7 +51,7 @@ class User
         return $this->email;
     }
 
-    private function getPasswordHash()
+    public function getPasswordHash()
     {
         return $this->password_hash;
     }
@@ -94,7 +94,7 @@ class User
 
     private function setPassword($password)
     {
-        $this->password_hash = $this->hashPassword($password);
+        $this->password_hash = self::hashPassword($password);
     }
 
     public function updatePassword($newPassword)
@@ -147,7 +147,7 @@ class User
     }
 
     // Password handling
-    private function hashPassword($password)
+    private static function hashPassword($password)
     {
         return password_hash($password, PASSWORD_DEFAULT);
     }
