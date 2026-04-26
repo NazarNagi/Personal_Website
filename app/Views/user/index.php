@@ -23,10 +23,12 @@ $role = $_SESSION['user_role'] ?? 'guest';
                     <p class="eyebrow">Personal Website</p>
                     <h1>Welcome, <?php echo e($username); ?></h1>
                     <p class="muted-copy">Role: <?php echo e($role); ?>. This dashboard is generated from your authenticated backend session.</p>
+
+                    <form method="post" action="index.php?action=logout">
+                        <button class="btn" type="submit">Logout</button>
+                    </form>
                 </div>
-                <form method="post" action="index.php?action=logout">
-                    <button class="btn btn-ghost" type="submit">Logout</button>
-                </form>
+
             </header>
 
             <section class="dashboard-grid">

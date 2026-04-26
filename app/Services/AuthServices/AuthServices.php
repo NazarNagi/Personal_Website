@@ -27,6 +27,8 @@ class AuthServices
         //   ↓
         // 4.Returns User object on success
 
+        $email = $this->normalizeEmail($email);
+
         if (!$this->validateEmail($email)) {
             throw new InvalidArgumentException('Invalid Credential.');
         }
@@ -42,6 +44,10 @@ class AuthServices
 
     public function signup($username, $email, $password) //
     {
+        //suggest
+        $username = $this->normalizeUsername($username);
+        $email = $this->normalizeEmail($email);
+
         // Validate input before creating domain object.
         if (!$this->validateEmail($email)) {
             throw new InvalidArgumentException('Invalid Credential.');
@@ -51,8 +57,8 @@ class AuthServices
             throw new InvalidArgumentException('Invalid Credential.');
         }
 
-        if ($this->emailExists($email)) {
-            throw new RuntimeException('User with this email already exists.');
+        if ($this->emailExists($email) || $this->usernameExists($username)) {
+            throw new RuntimeException('Signup failed. Please try again.');
         }
 
         // Hashing happens inside User::registerUser.
@@ -64,6 +70,17 @@ class AuthServices
         }
 
         return $user;
+    }
+
+    //suggest
+    private function normalizeEmail($email)
+    {
+        return strtolower(trim((string)$email));
+    }
+    //suggest
+    private function normalizeUsername($username)
+    {
+        return trim((string)$username);
     }
 
 
@@ -110,5 +127,16 @@ class AuthServices
     public function emailExist($email) //
     {
         return $this->emailExists($email);
+    }
+
+    public function usernameExists($username)
+    {
+        return $this->userRepository->usernameExists($username);
+    }
+
+    // Backward-compatible alias for older calls.
+    public function usernameExist($username)
+    {
+        return $this->usernameExists($username);
     }
 }
