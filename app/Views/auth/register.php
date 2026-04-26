@@ -1,0 +1,63 @@
+<?php
+require_once __DIR__ . '/../../../bootstrap.php';
+
+$signupError = trim($_GET['error'] ?? '');
+$successMessage = trim($_GET['success'] ?? '');
+$nameInput = trim($_GET['username'] ?? '');
+$emailInput = trim($_GET['email'] ?? '');
+?>
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup</title>
+    <link rel="stylesheet" href="assets/auth.css">
+</head>
+
+<body>
+    <main class="page">
+        <section class="card auth-card">
+            <h1>Create Account</h1>
+            <p>Create your user account to access website services.</p>
+
+            <?php if ($signupError !== ''): ?>
+                <p class="alert alert-error"><?php echo e($signupError); ?></p>
+            <?php endif; ?>
+
+            <?php if ($successMessage !== ''): ?>
+                <p class="alert alert-success"><?php echo e($successMessage); ?></p>
+            <?php endif; ?>
+
+            <form action="index.php?action=signup" method="post">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="username" value="<?php echo e($nameInput); ?>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" value="<?php echo e($emailInput); ?>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+
+                <button class="btn" type="submit">Create Account</button>
+            </form>
+
+            <div class="link-row">
+                <p>Already have an account?</p>
+                <a href="index.php?action=login">Go to Login</a>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

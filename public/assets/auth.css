@@ -1,0 +1,228 @@
+:root {
+    --bg-top: #fff3e8;
+    --bg-bottom: #f7fbff;
+    --ink: #1b2430;
+    --muted: #5f6d7e;
+    --surface: #ffffff;
+    --line: #d9e2ef;
+    --brand: #0e7490;
+    --brand-strong: #0b5f77;
+    --accent: #f97316;
+    --danger-bg: #ffe9ee;
+    --danger-ink: #8a1638;
+    --success-bg: #eafbf0;
+    --success-ink: #14532d;
+    --shadow: 0 20px 36px rgba(15, 23, 42, 0.09);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+    color: var(--ink);
+    background:
+        radial-gradient(circle at 0% 0%, rgba(249, 115, 22, 0.18) 0, transparent 46%),
+        radial-gradient(circle at 90% 10%, rgba(14, 116, 144, 0.15) 0, transparent 44%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+}
+
+.page {
+    width: min(980px, 92vw);
+    margin: 38px auto;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 28px;
+}
+
+.auth-card {
+    width: min(460px, 100%);
+    margin: 30px auto;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(1.7rem, 2vw, 2rem);
+}
+
+h2 {
+    margin-top: 0;
+}
+
+p {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.form-group {
+    margin-bottom: 14px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 700;
+    color: #243447;
+}
+
+input,
+select {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: #fcfdff;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--brand);
+    outline: 3px solid rgba(14, 116, 144, 0.18);
+}
+
+.btn {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    text-decoration: none;
+    color: #fff;
+    background: var(--brand);
+    cursor: pointer;
+    display: inline-block;
+}
+
+.btn:hover {
+    background: var(--brand-strong);
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--brand);
+    border: 1px solid var(--brand);
+}
+
+.btn-ghost:hover {
+    background: rgba(14, 116, 144, 0.08);
+}
+
+.link-row {
+    margin-top: 15px;
+}
+
+.link-row a {
+    color: var(--brand);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.link-row a:hover {
+    text-decoration: underline;
+}
+
+.alert {
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 12px 0;
+    border: 1px solid transparent;
+}
+
+.alert-error {
+    background: var(--danger-bg);
+    color: var(--danger-ink);
+    border-color: #ffc7d4;
+}
+
+.alert-success {
+    background: var(--success-bg);
+    color: var(--success-ink);
+    border-color: #b6efc8;
+}
+
+.dashboard-shell {
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-shell::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    top: -25px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(249, 115, 22, 0.2) 0, rgba(249, 115, 22, 0) 70%);
+}
+
+.dashboard-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.eyebrow {
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 1.2px;
+    color: var(--accent);
+    margin: 0 0 8px;
+    font-weight: 700;
+}
+
+.muted-copy {
+    margin-bottom: 0;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.tile {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    background: #fbfdff;
+}
+
+.tile-wide {
+    grid-column: span 2;
+}
+
+@media (max-width: 700px) {
+    .page {
+        margin: 22px auto;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tile-wide {
+        grid-column: auto;
+    }
+}

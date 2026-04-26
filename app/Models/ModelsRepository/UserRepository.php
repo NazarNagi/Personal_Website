@@ -1,9 +1,18 @@
 <?php
 require_once __DIR__ . '/../User.php';
 /**
-    findById(id)
-    findByEmail(email)
-    findByUsername(username)
+    findUserById(id)
+        -Executes prepared statement (SQL injection safe)
+        -Filters soft-deleted users (deleted_at IS NULL)
+        -Maps database row to User object via mapRowToUser()
+    findUserByEmail(email)
+        -Executes prepared statement (SQL injection safe)
+        -Filters soft-deleted users (deleted_at IS NULL)
+        -Maps database row to User object via mapRowToUser()
+    findUserByUsername(username)
+        -Executes prepared statement (SQL injection safe)
+        -Filters soft-deleted users (deleted_at IS NULL)
+        -Maps database row to User object via mapRowToUser()
     findActiveUsers(limit, offset)
     findDisabledUsers(limit, offset) if you use status flag
     findTrashedUsers(limit, offset) if you use deleted_at
@@ -160,16 +169,17 @@ class UserRepository
 
     public function createUser(User $user)
     {
-        // Removed deleted_at (usually null on creation) and matched the 6 columns to 6 values
-        $sql = 'INSERT INTO user(username, email, password_hash, user_role)
-            VALUES (:username, :email, :password, :role)';
+        // Removed deleted_at (usually null on creation) and matched the insert to the current model fields
+        $sql = 'INSERT INTO user(username, email, password_hash, user_role, user_status)
+            VALUES (:username, :email, :password, :role, :status)';
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
             ':username'   => $user->getUsername(),
             ':email'      => $user->getEmail(),
             ':password'   => $user->getPasswordHash(),
-            ':role'       => $user->getRole()
+            ':role'       => $user->getUserRole(),
+            ':status'     => $user->getUserStatus()
         ]);
 
         return $success;
@@ -223,7 +233,7 @@ class UserRepository
             ':user_id'  => $id,
             ':username' => $user->getUsername(),
             ':email'    => $user->getEmail(),
-            ':role'     => $user->getRole(),
+            ':role'     => $user->getUserRole(),
             ':status'   => $user->getUserStatus()
         ]);
 
@@ -290,29 +300,57 @@ class UserRepository
 
         return $success;
     }
-
+    ///////////////////////////////////////////////
     public function emailExists($email, $excludedUserId = null)
     {
-        $user = $this->findUserByEmail($email);
+        $sql = 'SELECT 1
+                FROM user
+                WHERE email = :email
+                AND deleted_at IS NULL';
 
-        if (!$user) {
-            return false;
+        if ($excludedUserId !== null) {
+            $sql .= ' AND user_id <> :excluded_user_id';
         }
-        // If we found a user, check if it's the one we are excluding
-        return $excludedUserId === null || $user->getId() !== $excludedUserId;
+
+        $sql .= ' LIMIT 1';
+
+        $stmt = $this->pdo->prepare($sql);
+        $params = [':email' => $email];
+
+        if ($excludedUserId !== null) {
+            $params[':excluded_user_id'] = $excludedUserId;
+        }
+
+        $stmt->execute($params);
+
+        return (bool) $stmt->fetchColumn();
     }
+    ///////////////////////////////////////////////
     public function usernameExists($username, $excludedUserId = null)
     {
-        $user = $this->findUserByUsername($username);
+        $sql = 'SELECT 1
+                FROM user
+                WHERE username = :username
+                AND deleted_at IS NULL';
 
-        if (!$user) {
-            return false;
+        if ($excludedUserId !== null) {
+            $sql .= ' AND user_id <> :excluded_user_id';
         }
 
-        // If we found a user, check if it's the one we are excluding
-        return $excludedUserId === null || $user->getId() !== $excludedUserId;
-    }
+        $sql .= ' LIMIT 1';
 
+        $stmt = $this->pdo->prepare($sql);
+        $params = [':username' => $username];
+
+        if ($excludedUserId !== null) {
+            $params[':excluded_user_id'] = $excludedUserId;
+        }
+
+        $stmt->execute($params);
+
+        return (bool) $stmt->fetchColumn();
+    }
+    ///////////////////////////////////////////////
     //Suggested
     public function countActiveUsers()
     {
