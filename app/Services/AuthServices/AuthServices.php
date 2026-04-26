@@ -15,25 +15,24 @@ class AuthServices
         return $this->userRepository;
     }
 
-    public function login($email, $password) //
+    public function login($emailOrUsername, $password) //
     {
-        // login($email, $password)
-        //   ↓
-        // -0-validateEmail($email) 
-        //   ↓
-        // 2.findUserByEmail($email) → queries database, returns User or null
-        //   ↓
-        // 3.user->checkPassword($password) → verifies password hash
-        //   ↓
-        // 4.Returns User object on success
-
-        $email = $this->normalizeEmail($email);
-
-        if (!$this->validateEmail($email)) {
-            throw new InvalidArgumentException('Invalid Credential.');
+        $identifier = trim((string)$emailOrUsername);
+        if ($identifier === '') {
+            throw new InvalidArgumentException('Invalid Credentials.');
         }
 
-        $user = $this->userRepository->findUserByEmail($email);
+        if (str_contains($identifier, '@')) {
+            $email = $this->normalizeEmail($identifier);
+            if (!$this->validateEmail($email)) {
+                throw new InvalidArgumentException('Invalid Credentials.');
+            }
+
+            $user = $this->userRepository->findUserByEmail($email);
+        } else {
+            $username = $this->normalizeUsername($identifier);
+            $user = $this->userRepository->findUserByUsername($username);
+        }
 
         if ($user === null || !$user->checkPassword($password)) {
             throw new RuntimeException('Invalid Credentials.');

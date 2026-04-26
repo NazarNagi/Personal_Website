@@ -35,7 +35,7 @@ $emailInput = trim($_GET['email'] ?? '');
 
             <form action="index.php?action=signup" method="post">
                 <div class="form-group">
-                    <label for="name">Full Name</label>
+                    <label for="name">User Name</label>
                     <input type="text" id="name" name="username" value="<?php echo e($nameInput); ?>" required>
                 </div>
 

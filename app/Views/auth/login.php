@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../../bootstrap.php';
 
 $loginError = trim($_GET['error'] ?? '');
 $successMessage = trim($_GET['success'] ?? '');
-$emailInput = trim($_GET['email'] ?? '');
+$emailOrUsernameInput = trim($_GET['input'] ?? ($_GET['email'] ?? ''));
 ?>
 
 
@@ -33,8 +33,8 @@ $emailInput = trim($_GET['email'] ?? '');
 
             <form action="index.php?action=login" method="post">
                 <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" value="<?php echo e($emailInput); ?>" required>
+                    <label for="email">Email/Username</label>
+                    <input type="text" id="email" name="input" value="<?php echo e($emailOrUsernameInput); ?>" required>
                 </div>
 
                 <div class="form-group">

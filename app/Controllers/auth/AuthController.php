@@ -70,21 +70,21 @@ class AuthController
         if (!$this->validatePostMethod()) {
             exit;
         }
-        $email = trim($_POST['email'] ?? '');
+        $emailOrUsername = trim($_POST['input'] ?? ($_POST['email'] ?? ''));
         $password = $_POST['password'] ?? '';
 
-        if ($email === '' || $password === '') {
+        if ($emailOrUsername === '' || $password === '') {
             $params = http_build_query([
                 'action' => 'login',
-                'error' => 'Email and password are required.',
-                'email' => $email,
+                'error' => 'Email or username and password are required.',
+                'input' => $emailOrUsername,
             ]);
             header('Location: index.php?' . $params);
             exit;
         }
 
         try {
-            $user = $this->authServices->login($email, $password);
+            $user = $this->authServices->login($emailOrUsername, $password);
             if (!$user) {
                 return false;
             }
@@ -101,7 +101,7 @@ class AuthController
             $params = http_build_query([
                 'action' => 'login',
                 'error' => $e->getMessage(),
-                'email' => $email,
+                'input' => $emailOrUsername,
             ]);
             header('Location: index.php?' . $params);
             exit;
