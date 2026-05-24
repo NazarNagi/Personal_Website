@@ -204,6 +204,279 @@ select:focus {
     grid-column: span 2;
 }
 
+.model-shell {
+    padding: 24px;
+}
+
+.model-title {
+    margin-bottom: 6px;
+}
+
+.model-owner {
+    margin-top: 0;
+    margin-bottom: 14px;
+}
+
+.model-section {
+    margin-top: 18px;
+}
+
+.model-section h2 {
+    font-size: 1.05rem;
+    margin: 0 0 10px;
+    color: #243447;
+}
+
+.model-description,
+.model-content {
+    color: #334155;
+    line-height: 1.8;
+    background: #fcfdff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 0;
+}
+
+.model-meta {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.model-meta li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border-top: 1px solid #edf2f8;
+    color: #334155;
+}
+
+.model-meta li:first-child {
+    border-top: none;
+}
+
+.model-meta strong {
+    color: #0f172a;
+    font-size: 0.92rem;
+}
+
+.actions {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.model-project {
+    border-top: 4px solid #0e7490;
+}
+
+.model-certification {
+    border-top: 4px solid #0f766e;
+}
+
+.model-course {
+    border-top: 4px solid #2563eb;
+}
+
+.model-lecture {
+    border-top: 4px solid #7c3aed;
+}
+
+.model-post {
+    border-top: 4px solid #f97316;
+}
+
+.crud-shell {
+    border-top: 4px solid #334155;
+}
+
+.crud-header {
+    margin-bottom: 16px;
+}
+
+.crud-header h1 {
+    margin: 0;
+}
+
+.crud-subtitle {
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+.crud-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+}
+
+.crud-panel {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    background: #fbfdff;
+}
+
+.crud-panel h2 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+    color: #243447;
+}
+
+.crud-form {
+    display: grid;
+    gap: 10px;
+}
+
+.crud-form textarea {
+    width: 100%;
+    min-height: 120px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: #fcfdff;
+    resize: vertical;
+}
+
+.crud-form textarea:focus {
+    border-color: var(--brand);
+    outline: 3px solid rgba(14, 116, 144, 0.18);
+}
+
+.crud-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.crud-table-wrap {
+    overflow-x: auto;
+}
+
+.crud-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.crud-table th,
+.crud-table td {
+    padding: 10px;
+    text-align: left;
+    border-top: 1px solid #edf2f8;
+    vertical-align: top;
+    font-size: 0.92rem;
+}
+
+.crud-table thead th {
+    border-top: none;
+    background: #eef4fd;
+    color: #1e293b;
+    font-size: 0.86rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.crud-link {
+    color: var(--brand);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.crud-link:hover {
+    text-decoration: underline;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 0.77rem;
+    font-weight: 700;
+}
+
+.status-active,
+.status-published,
+.status-valid {
+    background: #e8f9ef;
+    color: #166534;
+}
+
+.status-inactive,
+.status-draft,
+.status-expired {
+    background: #fff1e9;
+    color: #9a3412;
+}
+
+.btn-danger {
+    background: #be123c;
+    color: #fff;
+}
+
+.btn-danger:hover {
+    background: #9f1239;
+}
+
+.btn-small {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+}
+
+/* BlogPost CRUD specific refinements */
+#post-content {
+    min-height: 220px;
+    line-height: 1.65;
+}
+
+#post-slug {
+    font-family: Consolas, "Courier New", monospace;
+    letter-spacing: 0.2px;
+}
+
+#post-published-at {
+    max-width: 280px;
+}
+
+/* Lecture CRUD specific refinements */
+#lecture-content {
+    min-height: 160px;
+    line-height: 1.6;
+}
+
+#lecture-order {
+    max-width: 140px;
+}
+
+#lecture-course {
+    font-weight: 600;
+}
+
+/* Shared table readability improvements */
+.crud-table td:last-child,
+.crud-table th:last-child {
+    white-space: nowrap;
+}
+
+.crud-table td span {
+    color: #64748b;
+    font-size: 0.84rem;
+}
+
 @media (max-width: 700px) {
     .page {
         margin: 22px auto;
@@ -224,5 +497,24 @@ select:focus {
 
     .tile-wide {
         grid-column: auto;
+    }
+
+    .model-meta li {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .crud-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #post-published-at,
+    #lecture-order {
+        max-width: 100%;
+    }
+
+    .crud-table td:last-child,
+    .crud-table th:last-child {
+        white-space: normal;
     }
 }

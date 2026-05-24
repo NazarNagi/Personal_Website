@@ -2,6 +2,28 @@
 // MAIN Access INDEX
 require_once __DIR__ . '/../bootstrap.php';
 
+// 5. Request/Response Instrumentation (API Readiness)
+// Track every HTTP request in public/index.php:
+$requestId = uniqid('req_', true); // Trace ID
+$startTime = microtime(true);
+
+// ... execute controller ...
+
+$duration = microtime(true) - $startTime;
+Logger::info('Request completed', [
+    'request_id' => $requestId,
+    'method' => $_SERVER['REQUEST_METHOD'],
+    'path' => $_SERVER['REQUEST_URI'],
+    'duration_ms' => $duration * 1000,
+    'status_code' => http_response_code(),
+    'user' => $_SESSION['username'] ?? 'guest',
+]);
+
+
+
+
+
+
 $contAuth = createAuthController();
 
 

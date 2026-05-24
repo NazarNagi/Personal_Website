@@ -1,0 +1,30 @@
+Models: -Project
+  -Certification
+  -Blog Post
+  -Course
+  -Lecture
+
+Views:
+  Guest:
+    Index: -Courses
+      -Post
+      -Certs
+      -Lectures
+      -Projects
+    Model View: -Course
+      -Post
+      -Cert
+      -Lecture
+      -Project
+  User:
+    CRUD's: testVersion
+      -Courses
+      -Post
+      -Certs
+      -Lectures
+      -Projects
+    Model View: -Course
+      -Post
+      -Cert
+      -Lecture
+      -Project

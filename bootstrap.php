@@ -1,6 +1,42 @@
 <?php
 require_once __DIR__ . '/config/database.php';
 
+// Global handler 
+// 3. Centralized Exception Handling (Observability)
+// Add a global error handler in bootstrap.php:
+set_exception_handler(function(Throwable $e) {
+    Logger::error('Uncaught exception', [
+        'message' => $e->getMessage(),
+        'file' => $e->getFile(),
+        'line' => $e->getLine(),
+        'trace' => $e->getTraceAsString(),
+        'user' => $_SESSION['username'] ?? 'guest',
+        'url' => $_SERVER['REQUEST_URI'] ?? null,
+    ]);
+    
+    // Send to monitoring service (e.g., Sentry, Rollbar)
+    sendToExternalMonitoring($e);
+    
+    // Show safe error to user
+    http_response_code(500);
+    echo json_encode(['error' => 'An error occurred. Please try again.']);
+});
+
+
+
+
+
+
+// 8. Configuration Layers (Environment Separation)
+// Expand .env to support monitoring config:
+$config = [
+    'log_level' => getenv('LOG_LEVEL') ?: 'INFO',
+    'monitoring_enabled' => getenv('MONITORING_SERVICE') !== false,
+    'slow_query_threshold' => (int) (getenv('SLOW_QUERY_THRESHOLD_MS') ?: 100),
+];
+
+
+
 // Configure secure session cookie flags before starting the session.
 if (session_status() === PHP_SESSION_NONE) {
     $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
@@ -90,4 +126,23 @@ function frontControllerUrl(array $params = []): string
     }
 
     return $path;
+}
+
+function assetUrl(string $assetPath = ''): string
+{
+    $projectRoot = realpath(__DIR__);
+    $documentRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
+    $baseUrl = '';
+
+    if ($projectRoot !== false && $documentRoot !== false) {
+        $projectRootNorm = str_replace('\\', '/', $projectRoot);
+        $documentRootNorm = rtrim(str_replace('\\', '/', $documentRoot), '/');
+
+        if (str_starts_with($projectRootNorm, $documentRootNorm)) {
+            $relative = substr($projectRootNorm, strlen($documentRootNorm));
+            $baseUrl = '/' . ltrim(str_replace('\\', '/', $relative), '/');
+        }
+    }
+
+    return rtrim($baseUrl, '/') . '/public/' . ltrim($assetPath, '/');
 }

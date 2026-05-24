@@ -157,7 +157,7 @@ class AuthController
             exit;
         }
 
-        require_once __DIR__ . '/../../Views/user/index.php';
+        require_once __DIR__ . '/../../Views/user/OwnerView/index.php';
     }
 
 

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Website - Page Relationship Map</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .controls button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+        }
+        
+        .controls button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .diagram-wrapper {
+            padding: 30px;
+            overflow: auto;
+            background: white;
+        }
+        
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            min-height: 600px;
+        }
+        
+        .legend {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .legend h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .legend-item {
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid;
+            background: white;
+        }
+        
+        .legend-item.entry {
+            border-left-color: #4A90E2;
+            background: #EBF2FF;
+        }
+        
+        .legend-item.auth {
+            border-left-color: #F5A623;
+            background: #FFF5E6;
+        }
+        
+        .legend-item.guest {
+            border-left-color: #7ED321;
+            background: #F0FFE6;
+        }
+        
+        .legend-item.owner {
+            border-left-color: #BD10E0;
+            background: #F5E6FF;
+        }
+        
+        .legend-item.media {
+            border-left-color: #FF6B6B;
+            background: #FFE6E6;
+        }
+        
+        .legend-item strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .legend-item span {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .info-section {
+            padding: 20px 30px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .info-section h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .info-section ul {
+            list-style: none;
+            margin-left: 0;
+        }
+        
+        .info-section li {
+            padding: 8px 0;
+            color: #666;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .info-section li:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Personal Website - Page Relationship Map</h1>
+            <p>Interactive flowchart showing all 21 pages and their connections</p>
+        </div>
+        
+        <div class="controls">
+            <button onclick="zoomIn()">🔍 Zoom In</button>
+            <button onclick="zoomOut()">🔍 Zoom Out</button>
+            <button onclick="resetZoom()">↺ Reset View</button>
+            <button onclick="downloadSVG()">⬇️ Download Diagram</button>
+        </div>
+        
+        <div class="diagram-wrapper" id="diagramContainer">
+            <div class="mermaid" id="mermaidDiagram">
+graph TD
+    START["public/index.php<br/>(Front Controller)"]
+    
+    START -->|Not Logged In| AUTH["Authentication Layer"]
+    START -->|Logged In| OWNER["Owner Dashboard"]
+    START -->|Guest Access| GUEST["Guest Portfolio"]
+    
+    %% Authentication Flow
+    AUTH --> LOGIN["auth/login.php"]
+    AUTH --> REGISTER["auth/register.php"]
+    LOGIN -->|Success| OWNER
+    LOGIN -->|New User?| REGISTER
+    REGISTER -->|Account Created| LOGIN
+    
+    %% Guest / Public Portfolio Flow (Parametized by ?username=)
+    GUEST --> GHOME["guest/index.php<br/>(Portfolio Home)"]
+    GHOME -->|View Blog| GBLOG_IDX["guest/Blog/index.php<br/>(User's Posts)"]
+    GHOME -->|View Projects| GPROJ_IDX["guest/Projects/index.php<br/>(User's Projects)"]
+    GHOME -->|View Courses| GCOURSE_IDX["guest/Courses/index.php<br/>(User's Courses)"]
+    GHOME -->|View Certifications| GCERT_IDX["guest/Certifications/index.php<br/>(User's Certs)"]
+    
+    GBLOG_IDX -->|Click Post| GBLOG_SHOW["guest/Blog/show.php<br/>(Read Article)"]
+    GBLOG_SHOW -->|Back| GBLOG_IDX
+    
+    GPROJ_IDX -->|Click Project| GPROJ_SHOW["guest/Projects/show.php<br/>(Case Study)"]
+    GPROJ_SHOW -->|Back| GPROJ_IDX
+    
+    GCOURSE_IDX -->|Click Course| GCOURSE_SHOW["guest/Courses/show.php<br/>(Syllabus)"]
+    GCOURSE_SHOW -->|View Lecture| GLECT_SHOW["guest/Courses/Lectures/show.php<br/>(Content)"]
+    GLECT_SHOW -->|Back| GCOURSE_SHOW
+    GCOURSE_SHOW -->|Back| GCOURSE_IDX
+    
+    GCERT_IDX -->|Back| GHOME
+    
+    %% Owner / CMS Dashboard Flow
+    OWNER --> ODASH["OwnerView/index.php<br/>(Dashboard Home)"]
+    ODASH -->|Manage Blog| OBLOG["OwnerView/BlogPost/crud.php<br/>(Blog Manager)"]
+    ODASH -->|Manage Projects| OPROJ["OwnerView/Project/crud.php<br/>(Project Manager)"]
+    ODASH -->|Manage Courses| OCOURSE["OwnerView/Course/crud.php<br/>(Course Manager)"]
+    ODASH -->|Manage Lectures| OLECT["OwnerView/Lecture/crud.php<br/>(Lecture Manager)"]
+    ODASH -->|Manage Certs| OCERT["OwnerView/Certification/crud.php<br/>(Cert Manager)"]
+    ODASH -->|Media Library| OMEDIA["OwnerView/Media/crud.php<br/>(Media Manager)"]
+    
+    OBLOG -->|Attach Image| OMEDIA
+    OBLOG -->|Back| ODASH
+    
+    OPROJ -->|Attach Image| OMEDIA
+    OPROJ -->|Back| ODASH
+    
+    OCOURSE -->|Attach Thumbnail| OMEDIA
+    OCOURSE -->|Manage Lectures| OLECT
+    OCOURSE -->|Back| ODASH
+    
+    OLECT -->|Attach Media| OMEDIA
+    OLECT -->|Back| OCOURSE
+    
+    OCERT -->|Attach Image| OMEDIA
+    OCERT -->|Back| ODASH
+    
+    OMEDIA -->|Use In Forms| OBLOG
+    OMEDIA -->|Use In Forms| OPROJ
+    OMEDIA -->|Use In Forms| OCOURSE
+    OMEDIA -->|Use In Forms| OLECT
+    OMEDIA -->|Use In Forms| OCERT
+    OMEDIA -->|Back| ODASH
+    
+    %% Logout (accessible from Owner)
+    OWNER -->|Logout| LOGIN
+    
+    %% Styling
+    classDef entry fill:#4A90E2,color:#fff
+    classDef auth fill:#F5A623,color:#fff
+    classDef guest fill:#7ED321,color:#fff
+    classDef owner fill:#BD10E0,color:#fff
+    classDef media fill:#FF6B6B,color:#fff
+    
+    class START entry
+    class LOGIN,REGISTER auth
+    class GHOME,GBLOG_IDX,GBLOG_SHOW,GPROJ_IDX,GPROJ_SHOW,GCOURSE_IDX,GCOURSE_SHOW,GLECT_SHOW,GCERT_IDX guest
+    class ODASH,OBLOG,OPROJ,OCOURSE,OLECT,OCERT owner
+    class OMEDIA media
+            </div>
+        </div>
+        
+        <div class="legend">
+            <h3>📋 Page Legend</h3>
+            <div class="legend-grid">
+                <div class="legend-item entry">
+                    <strong>Entry Point</strong>
+                    <span>The main router that decides which journey to take</span>
+                </div>
+                <div class="legend-item auth">
+                    <strong>Authentication</strong>
+                    <span>Login & registration pages (2 pages)</span>
+                </div>
+                <div class="legend-item guest">
+                    <strong>Guest / Public</strong>
+                    <span>User portfolio pages visible to visitors (9 pages)</span>
+                </div>
+                <div class="legend-item owner">
+                    <strong>Owner / CMS</strong>
+                    <span>Backend dashboard for content management (6 pages)</span>
+                </div>
+                <div class="legend-item media">
+                    <strong>Media Hub</strong>
+                    <span>Central image/file manager linked from all CRUD pages</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h3>📊 Key Statistics</h3>
+            <ul>
+                <li><strong>Total Pages to Build:</strong> 21 frontend pages + 3 reusable layouts</li>
+                <li><strong>Entry Points:</strong> 1 (public/index.php - front controller)</li>
+                <li><strong>Authentication Pages:</strong> 2 (login, register)</li>
+                <li><strong>Guest Pages:</strong> 9 (public portfolio with dynamic ?username= parameter)</li>
+                <li><strong>Owner CMS Pages:</strong> 7 (dashboard + 6 CRUD managers)</li>
+                <li><strong>Reusable Layouts:</strong> 3 (auth_layout, guest_layout, cms_layout)</li>
+            </ul>
+        </div>
+        
+        <div class="info-section">
+            <h3>🔄 Page Flow Summary</h3>
+            <ul>
+                <li><strong>Entry:</strong> public/index.php decides route based on auth state</li>
+                <li><strong>Guest Flow:</strong> Portfolio home → 4 category indexes → Detail pages</li>
+                <li><strong>Owner Flow:</strong> Dashboard → 6 CRUD managers → Media library (shared hub)</li>
+                <li><strong>Auth Flow:</strong> Login ↔ Register → Dashboard on success</li>
+                <li><strong>Logout:</strong> Available from owner dashboard → returns to login</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        let currentZoom = 1;
+        const diagramContainer = document.getElementById('diagramContainer');
+        const mermaidDiagram = document.getElementById('mermaidDiagram');
+        
+        // Initialize Mermaid
+        mermaid.contentLoaded();
+        
+        function zoomIn() {
+            currentZoom += 0.1;
+            applyZoom();
+        }
+        
+        function zoomOut() {
+            if (currentZoom > 0.5) {
+                currentZoom -= 0.1;
+                applyZoom();
+            }
+        }
+        
+        function resetZoom() {
+            currentZoom = 1;
+            applyZoom();
+        }
+        
+        function applyZoom() {
+            const svgElement = diagramContainer.querySelector('svg');
+            if (svgElement) {
+                svgElement.style.transform = `scale(${currentZoom})`;
+                svgElement.style.transformOrigin = 'top center';
+            }
+        }
+        
+        function downloadSVG() {
+            const svgElement = diagramContainer.querySelector('svg');
+            if (svgElement) {
+                const serializer = new XMLSerializer();
+                const svgString = serializer.serializeToString(svgElement);
+                const blob = new Blob([svgString], { type: 'image/svg+xml' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'site-map.svg';
+                link.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+        
+        // Apply zoom after SVG renders
+        setTimeout(applyZoom, 500);
+    </script>
+</body>
+</html>
