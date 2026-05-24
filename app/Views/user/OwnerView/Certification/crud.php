@@ -1,139 +1,66 @@
-<?php
-require_once __DIR__ . '/../../../../../bootstrap.php';
+<div class="certification-form-container" style="max-width: 800px; margin: 0 auto; padding: 20px; font-family: sans-serif;">
+    <h2>Create New Certification</h2>
+    <form action="" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 15px;">
+        
+        <!-- Certification Basics -->
+        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
+            <legend style="font-weight: bold;">Certification Details</legend>
+            
+            <div style="margin-bottom: 10px;">
+                <label for="name" style="display: block; margin-bottom: 5px;">Certification Name *</label>
+                <input type="text" id="name" name="name" required style="width: 100%; padding: 8px; box-sizing: border-box;" placeholder="e.g. AWS Certified Solutions Architect">
+            </div>
 
-if (!function_exists('crud_get')) {
-    function crud_get($source, $key, $default = '')
-    {
-        if (is_array($source) && array_key_exists($key, $source)) {
-            return $source[$key];
-        }
+            <div style="margin-bottom: 10px;">
+                <label for="issuing_organization" style="display: block; margin-bottom: 5px;">Issuing Organization *</label>
+                <input type="text" id="issuing_organization" name="issuing_organization" required style="width: 100%; padding: 8px; box-sizing: border-box;" placeholder="e.g. Amazon Web Services">
+            </div>
 
-        if (is_object($source) && isset($source->$key)) {
-            return $source->$key;
-        }
+            <div style="margin-bottom: 10px;">
+                <label for="cert_url" style="display: block; margin-bottom: 5px;">Credential URL</label>
+                <input type="url" id="cert_url" name="cert_url" placeholder="https://..." style="width: 100%; padding: 8px; box-sizing: border-box;">
+            </div>
 
-        return $default;
-    }
-}
+            <div style="margin-bottom: 10px;">
+                <label for="certification_status" style="display: block; margin-bottom: 5px;">Status</label>
+                <select id="certification_status" name="certification_status" style="width: 100%; padding: 8px; box-sizing: border-box;">
+                    <option value="1">Active / Visible</option>
+                    <option value="0">Draft / Hidden</option>
+                </select>
+            </div>
+        </fieldset>
 
-$mode = $mode ?? 'create';
-$ownerUsername = $ownerUsername ?? ($_SESSION['username'] ?? 'owner');
-$formAction = $formAction ?? '';
-$certifications = $certifications ?? [];
-$certForm = $certForm ?? [];
+        <!-- Dates -->
+        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
+            <legend style="font-weight: bold;">Timeline</legend>
+            <div style="display: flex; gap: 15px;">
+                <div style="flex: 1;">
+                    <label for="issue_date" style="display: block; margin-bottom: 5px;">Issue Date *</label>
+                    <input type="date" id="issue_date" name="issue_date" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+                </div>
+                <div style="flex: 1;">
+                    <label for="expiration_date" style="display: block; margin-bottom: 5px;">Expiration Date</label>
+                    <input type="date" id="expiration_date" name="expiration_date" style="width: 100%; padding: 8px; box-sizing: border-box;">
+                </div>
+            </div>
+        </fieldset>
 
-$name = crud_get($certForm, 'name');
-$organization = crud_get($certForm, 'issuing_organization');
-$issueDate = crud_get($certForm, 'issue_date');
-$expirationDate = crud_get($certForm, 'expiration_date');
-$certUrl = crud_get($certForm, 'cert_url');
-$status = (string) crud_get($certForm, 'certification_status', '1');
-?>
+        <!-- Media Uploads (Approach 1) -->
+        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
+            <legend style="font-weight: bold;">Media Uploads</legend>
+            <div style="margin-bottom: 15px;">
+                <label for="certificate_file" style="display: block; margin-bottom: 5px; font-weight: bold;">Certificate Document / Image</label>
+                <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">Upload a scan (PDF or Image) of the certificate.</p>
+                <!-- Accepts both images and PDF for certifications -->
+                <input type="file" id="certificate_file" name="certificate_file" accept=".pdf, image/*">
+            </div>
+        </fieldset>
 
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Certification CRUD</title>
-    <link rel="stylesheet" href="<?php echo e(assetUrl('assets/auth.css')); ?>">
-</head>
-
-<body>
-    <main class="page">
-        <section class="card crud-shell">
-            <header class="crud-header">
-                <p class="eyebrow">Owner View</p>
-                <h1>Certifications CRUD</h1>
-                <p class="crud-subtitle">Manage certifications for <?php echo e($ownerUsername); ?>.</p>
-            </header>
-
-            <section class="crud-grid">
-                <article class="crud-panel">
-                    <h2><?php echo e($mode === 'edit' ? 'Update Certification' : 'Create Certification'); ?></h2>
-                    <form class="crud-form" action="<?php echo e($formAction); ?>" method="post">
-                        <div class="form-group">
-                            <label for="cert-name">Certification Name</label>
-                            <input id="cert-name" type="text" name="name" value="<?php echo e($name); ?>" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="cert-org">Issuing Organization</label>
-                            <input id="cert-org" type="text" name="issuing_organization" value="<?php echo e($organization); ?>" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="cert-issue-date">Issue Date</label>
-                            <input id="cert-issue-date" type="date" name="issue_date" value="<?php echo e($issueDate); ?>" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="cert-expiration-date">Expiration Date</label>
-                            <input id="cert-expiration-date" type="date" name="expiration_date" value="<?php echo e($expirationDate); ?>">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="cert-url">Certificate URL</label>
-                            <input id="cert-url" type="url" name="cert_url" value="<?php echo e($certUrl); ?>">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="cert-status">Status</label>
-                            <select id="cert-status" name="certification_status">
-                                <option value="1" <?php echo $status === '1' ? 'selected' : ''; ?>>Active</option>
-                                <option value="0" <?php echo $status === '0' ? 'selected' : ''; ?>>Inactive</option>
-                            </select>
-                        </div>
-
-                        <div class="crud-actions">
-                            <button class="btn" type="submit"><?php echo e($mode === 'edit' ? 'Update Certification' : 'Create Certification'); ?></button>
-                            <a class="btn btn-ghost" href="index.php?action=dashboard">Cancel</a>
-                        </div>
-                    </form>
-                </article>
-
-                <article class="crud-panel">
-                    <h2>Your Certifications</h2>
-                    <div class="crud-table-wrap">
-                        <table class="crud-table">
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Issuer</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php if (!empty($certifications)): ?>
-                                    <?php foreach ($certifications as $cert): ?>
-                                        <?php $isActive = (string) crud_get($cert, 'certification_status', '1') === '1'; ?>
-                                        <tr>
-                                            <td>
-                                                <strong><?php echo e(crud_get($cert, 'name', 'Untitled')); ?></strong><br>
-                                                <span><?php echo e(crud_get($cert, 'issue_date', '-')); ?></span>
-                                            </td>
-                                            <td><?php echo e(crud_get($cert, 'issuing_organization', '-')); ?></td>
-                                            <td><span class="status-pill <?php echo $isActive ? 'status-valid' : 'status-expired'; ?>"><?php echo $isActive ? 'Active' : 'Inactive'; ?></span></td>
-                                            <td>
-                                                <a class="btn btn-ghost btn-small" href="#">Edit</a>
-                                                <a class="btn btn-danger btn-small" href="#">Delete</a>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <tr>
-                                        <td colspan="4">No certifications yet.</td>
-                                    </tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </article>
-            </section>
-        </section>
-    </main>
-</body>
-
-</html>
+        <div style="display: flex; gap: 15px; margin-top: 10px;">
+            <a href="../index.php?page=certifications" style="padding: 12px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; font-size: 16px; text-align: center;">Cancel / Go Back</a>
+            <button type="submit" style="padding: 12px 20px; background-color: #007BFF; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; flex: 1;">
+                Save Certification
+            </button>
+        </div>
+    </form>
+</div>

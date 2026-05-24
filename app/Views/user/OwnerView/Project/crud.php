@@ -1,147 +1,79 @@
-<?php
-require_once __DIR__ . '/../../../../../bootstrap.php';
+<div class="project-form-container" style="max-width: 800px; margin: 0 auto; padding: 20px; font-family: sans-serif;">
+    <h2>Create New Project</h2>
+    <form action="" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 15px;">
 
-if (!function_exists('crud_get')) {
-    function crud_get($source, $key, $default = '')
-    {
-        if (is_array($source) && array_key_exists($key, $source)) {
-            return $source[$key];
-        }
+        <!-- Project Basics -->
+        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
+            <legend style="font-weight: bold;">Project Details</legend>
+            <div style="margin-bottom: 10px;">
+                <label for="name" style="display: block; margin-bottom: 5px;">Project Name *</label>
+                <input type="text" id="name" name="name" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+            </div>
 
-        if (is_object($source) && isset($source->$key)) {
-            return $source->$key;
-        }
+            <div style="margin-bottom: 10px;">
+                <label for="description" style="display: block; margin-bottom: 5px;">Description</label>
+                <textarea id="description" name="description" rows="5" style="width: 100%; padding: 8px; box-sizing: border-box;"></textarea>
+            </div>
 
-        return $default;
-    }
-}
+            <div style="margin-bottom: 10px;">
+                <label for="project_status" style="display: block; margin-bottom: 5px;">Project Status</label>
+                <select id="project_status" name="project_status" style="width: 100%; padding: 8px; box-sizing: border-box;">
+                    <option value="1">Active / Published</option>
+                    <option value="0">Draft / Hidden</option>
+                </select>
+            </div>
+        </fieldset>
 
-$mode = $mode ?? 'create';
-$ownerUsername = $ownerUsername ?? ($_SESSION['username'] ?? 'owner');
-$formAction = $formAction ?? '';
-$projects = $projects ?? [];
-$projectForm = $projectForm ?? [];
+        <!-- URLs -->
+        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
+            <legend style="font-weight: bold;">Links</legend>
+            <div style="margin-bottom: 10px;">
+                <label for="repository_url" style="display: block; margin-bottom: 5px;">Repository URL</label>
+                <input type="url" id="repository_url" name="repository_url" placeholder="https://github.com/..." style="width: 100%; padding: 8px; box-sizing: border-box;">
+            </div>
 
-$name = crud_get($projectForm, 'name');
-$description = crud_get($projectForm, 'description');
-$repositoryUrl = crud_get($projectForm, 'repository_url');
-$liveUrl = crud_get($projectForm, 'live_url');
-$startDate = crud_get($projectForm, 'start_date');
-$endDate = crud_get($projectForm, 'end_date');
-$projectStatus = (string) crud_get($projectForm, 'project_status', '1');
-?>
+            <div style="margin-bottom: 10px;">
+                <label for="live_url" style="display: block; margin-bottom: 5px;">Live URL</label>
+                <input type="url" id="live_url" name="live_url" placeholder="https://..." style="width: 100%; padding: 8px; box-sizing: border-box;">
+            </div>
+        </fieldset>
 
-<!DOCTYPE html>
-<html lang="en">
+        <!-- Dates -->
+        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
+            <legend style="font-weight: bold;">Timeline</legend>
+            <div style="display: flex; gap: 15px;">
+                <div style="flex: 1;">
+                    <label for="start_date" style="display: block; margin-bottom: 5px;">Start Date</label>
+                    <input type="date" id="start_date" name="start_date" style="width: 100%; padding: 8px; box-sizing: border-box;">
+                </div>
+                <div style="flex: 1;">
+                    <label for="end_date" style="display: block; margin-bottom: 5px;">End Date</label>
+                    <input type="date" id="end_date" name="end_date" style="width: 100%; padding: 8px; box-sizing: border-box;">
+                </div>
+            </div>
+        </fieldset>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Project CRUD</title>
-    <link rel="stylesheet" href="<?php echo e(assetUrl('assets/auth.css')); ?>">
-</head>
+        <!-- Media Uploads (Approach 1) -->
+        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
+            <legend style="font-weight: bold;">Media Uploads</legend>
+            <div style="margin-bottom: 15px;">
+                <label for="main_cover" style="display: block; margin-bottom: 5px; font-weight: bold;">Main Cover Image *</label>
+                <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">This will be the primary thumbnail for the project.</p>
+                <input type="file" id="main_cover" name="main_cover" accept="image/*" required>
+            </div>
 
-<body>
-    <main class="page">
-        <section class="card crud-shell">
-            <header class="crud-header">
-                <p class="eyebrow">Owner View</p>
-                <h1>Projects CRUD</h1>
-                <p class="crud-subtitle">Manage projects for <?php echo e($ownerUsername); ?>. Use one form for create and update.</p>
-            </header>
+            <div>
+                <label for="gallery_images" style="display: block; margin-bottom: 5px; font-weight: bold;">Additional Screenshots / Gallery</label>
+                <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">Hold CTRL (or CMD) to select multiple files.</p>
+                <input type="file" id="gallery_images" name="gallery_images[]" accept="image/*" multiple>
+            </div>
+        </fieldset>
 
-            <section class="crud-grid">
-                <article class="crud-panel">
-                    <h2><?php echo e($mode === 'edit' ? 'Update Project' : 'Create Project'); ?></h2>
-                    <form class="crud-form" action="<?php echo e($formAction); ?>" method="post">
-                        <div class="form-group">
-                            <label for="project-name">Project Name</label>
-                            <input id="project-name" type="text" name="name" value="<?php echo e($name); ?>" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="project-description">Description</label>
-                            <textarea id="project-description" name="description"><?php echo e($description); ?></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="project-repo">Repository URL</label>
-                            <input id="project-repo" type="url" name="repository_url" value="<?php echo e($repositoryUrl); ?>">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="project-live">Live URL</label>
-                            <input id="project-live" type="url" name="live_url" value="<?php echo e($liveUrl); ?>">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="project-start">Start Date</label>
-                            <input id="project-start" type="date" name="start_date" value="<?php echo e($startDate); ?>">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="project-end">End Date</label>
-                            <input id="project-end" type="date" name="end_date" value="<?php echo e($endDate); ?>">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="project-status">Status</label>
-                            <select id="project-status" name="project_status">
-                                <option value="1" <?php echo $projectStatus === '1' ? 'selected' : ''; ?>>Active</option>
-                                <option value="0" <?php echo $projectStatus === '0' ? 'selected' : ''; ?>>Inactive</option>
-                            </select>
-                        </div>
-
-                        <div class="crud-actions">
-                            <button class="btn" type="submit"><?php echo e($mode === 'edit' ? 'Update Project' : 'Create Project'); ?></button>
-                            <a class="btn btn-ghost" href="index.php?action=dashboard">Cancel</a>
-                        </div>
-                    </form>
-                </article>
-
-                <article class="crud-panel">
-                    <h2>Your Projects</h2>
-                    <div class="crud-table-wrap">
-                        <table class="crud-table">
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Status</th>
-                                    <th>Dates</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php if (!empty($projects)): ?>
-                                    <?php foreach ($projects as $project): ?>
-                                        <?php $isActive = (string) crud_get($project, 'project_status', '1') === '1'; ?>
-                                        <tr>
-                                            <td>
-                                                <strong><?php echo e(crud_get($project, 'name', 'Untitled')); ?></strong><br>
-                                                <?php if (crud_get($project, 'repository_url') !== ''): ?>
-                                                    <a class="crud-link" target="_blank" rel="noopener noreferrer" href="<?php echo e(crud_get($project, 'repository_url')); ?>">Repo</a>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td><span class="status-pill <?php echo $isActive ? 'status-active' : 'status-inactive'; ?>"><?php echo $isActive ? 'Active' : 'Inactive'; ?></span></td>
-                                            <td><?php echo e(crud_get($project, 'start_date', '-')); ?> to <?php echo e(crud_get($project, 'end_date', '-')); ?></td>
-                                            <td>
-                                                <a class="btn btn-ghost btn-small" href="#">Edit</a>
-                                                <a class="btn btn-danger btn-small" href="#">Delete</a>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <tr>
-                                        <td colspan="4">No projects yet.</td>
-                                    </tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </article>
-            </section>
-        </section>
-    </main>
-</body>
-
-</html>
+        <div style="display: flex; gap: 15px; margin-top: 10px;">
+            <a href="../index.php?page=projects" style="padding: 12px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; font-size: 16px; text-align: center;">Cancel / Go Back</a>
+            <button type="submit" style="padding: 12px 20px; background-color: #007BFF; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; flex: 1;">
+                Save Project
+            </button>
+        </div>
+    </form>
+</div>

@@ -1,121 +1,53 @@
-<?php
-require_once __DIR__ . '/../../../../../bootstrap.php';
+<div class="course-form-container" style="max-width: 800px; margin: 0 auto; padding: 20px; font-family: sans-serif;">
+    <h2>Create New Course</h2>
+    <p style="color: #666; font-size: 0.9em; margin-bottom: 20px;">Use this to create a parent course. You can later add Lectures to this course.</p>
+    <form action="" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 15px;">
 
-if (!function_exists('crud_get')) {
-    function crud_get($source, $key, $default = '')
-    {
-        if (is_array($source) && array_key_exists($key, $source)) {
-            return $source[$key];
-        }
+        <!-- Course Basics -->
+        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
+            <legend style="font-weight: bold;">Course Details</legend>
 
-        if (is_object($source) && isset($source->$key)) {
-            return $source->$key;
-        }
+            <div style="margin-bottom: 10px;">
+                <label for="title" style="display: block; margin-bottom: 5px;">Course Title *</label>
+                <input type="text" id="title" name="title" required style="width: 100%; padding: 8px; box-sizing: border-box;" placeholder="e.g. Advanced PHP Development">
+            </div>
 
-        return $default;
-    }
-}
+            <div style="margin-bottom: 10px;">
+                <label for="description" style="display: block; margin-bottom: 5px;">Course Description</label>
+                <textarea id="description" name="description" rows="5" style="width: 100%; padding: 8px; box-sizing: border-box;" placeholder="Provide an overview of what students will learn..."></textarea>
+            </div>
 
-$mode = $mode ?? 'create';
-$ownerUsername = $ownerUsername ?? ($_SESSION['username'] ?? 'owner');
-$formAction = $formAction ?? '';
-$courses = $courses ?? [];
-$courseForm = $courseForm ?? [];
+            <div style="margin-bottom: 10px;">
+                <label for="status" style="display: block; margin-bottom: 5px;">Publication Status</label>
+                <select id="status" name="status" style="width: 100%; padding: 8px; box-sizing: border-box;">
+                    <option value="draft">Draft (Hidden from students)</option>
+                    <option value="published">Published (Live to students)</option>
+                </select>
+            </div>
+        </fieldset>
 
-$title = crud_get($courseForm, 'title');
-$description = crud_get($courseForm, 'description');
-$status = (string) crud_get($courseForm, 'status', 'draft');
-?>
+        <!-- Media Uploads (Approach 1 - Direct FK + Polymorphic) -->
+        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
+            <legend style="font-weight: bold;">Course Media</legend>
 
-<!DOCTYPE html>
-<html lang="en">
+            <div style="margin-bottom: 15px;">
+                <label for="thumbnail_media" style="display: block; margin-bottom: 5px; font-weight: bold;">Course Thumbnail *</label>
+                <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">This will be stored directly as `thumbnail_media_id` in the course table.</p>
+                <input type="file" id="thumbnail_media" name="thumbnail_media" accept="image/*" required>
+            </div>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Course CRUD</title>
-    <link rel="stylesheet" href="<?php echo e(assetUrl('assets/auth.css')); ?>">
-</head>
+            <div>
+                <label for="promotional_video" style="display: block; margin-bottom: 5px; font-weight: bold;">Promotional Video (Optional)</label>
+                <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">A short teaser reel for the course landing page. Linked via polymorphic `entity_media`.</p>
+                <input type="file" id="promotional_video" name="promotional_video" accept="video/mp4, video/webm">
+            </div>
+        </fieldset>
 
-<body>
-    <main class="page">
-        <section class="card crud-shell">
-            <header class="crud-header">
-                <p class="eyebrow">Owner View</p>
-                <h1>Courses CRUD</h1>
-                <p class="crud-subtitle">Manage courses for <?php echo e($ownerUsername); ?>.</p>
-            </header>
-
-            <section class="crud-grid">
-                <article class="crud-panel">
-                    <h2><?php echo e($mode === 'edit' ? 'Update Course' : 'Create Course'); ?></h2>
-                    <form class="crud-form" action="<?php echo e($formAction); ?>" method="post">
-                        <div class="form-group">
-                            <label for="course-title">Course Title</label>
-                            <input id="course-title" type="text" name="title" value="<?php echo e($title); ?>" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="course-description">Description</label>
-                            <textarea id="course-description" name="description"><?php echo e($description); ?></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="course-status">Status</label>
-                            <select id="course-status" name="status">
-                                <option value="draft" <?php echo $status === 'draft' ? 'selected' : ''; ?>>Draft</option>
-                                <option value="published" <?php echo $status === 'published' ? 'selected' : ''; ?>>Published</option>
-                            </select>
-                        </div>
-
-                        <div class="crud-actions">
-                            <button class="btn" type="submit"><?php echo e($mode === 'edit' ? 'Update Course' : 'Create Course'); ?></button>
-                            <a class="btn btn-ghost" href="index.php?action=dashboard">Cancel</a>
-                        </div>
-                    </form>
-                </article>
-
-                <article class="crud-panel">
-                    <h2>Your Courses</h2>
-                    <div class="crud-table-wrap">
-                        <table class="crud-table">
-                            <thead>
-                                <tr>
-                                    <th>Title</th>
-                                    <th>Status</th>
-                                    <th>Created</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php if (!empty($courses)): ?>
-                                    <?php foreach ($courses as $course): ?>
-                                        <?php $isPublished = crud_get($course, 'status', 'draft') === 'published'; ?>
-                                        <tr>
-                                            <td>
-                                                <strong><?php echo e(crud_get($course, 'title', 'Untitled')); ?></strong><br>
-                                                <span><?php echo e(crud_get($course, 'description', '')); ?></span>
-                                            </td>
-                                            <td><span class="status-pill <?php echo $isPublished ? 'status-published' : 'status-draft'; ?>"><?php echo $isPublished ? 'Published' : 'Draft'; ?></span></td>
-                                            <td><?php echo e(crud_get($course, 'created_at', '-')); ?></td>
-                                            <td>
-                                                <a class="btn btn-ghost btn-small" href="#">Edit</a>
-                                                <a class="btn btn-danger btn-small" href="#">Delete</a>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <tr>
-                                        <td colspan="4">No courses yet.</td>
-                                    </tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </article>
-            </section>
-        </section>
-    </main>
-</body>
-
-</html>
+        <div style="display: flex; gap: 15px; margin-top: 10px;">
+            <a href="../index.php?page=courses" style="padding: 12px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; font-size: 16px; text-align: center;">Cancel / Go Back</a>
+            <button type="submit" style="padding: 12px 20px; background-color: #007BFF; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; flex: 1;">
+                Save Course
+            </button>
+        </div>
+    </form>
+</div>
