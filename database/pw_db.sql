@@ -108,6 +108,7 @@ CREATE TABLE IF NOT EXISTS `pw_db`.`certification` (
 CREATE TABLE IF NOT EXISTS `pw_db`.`course` (
   `course_id` INT NOT NULL AUTO_INCREMENT,
   `user_id` INT NOT NULL,
+  `thumbnail_media_id` INT NULL,
   `title` VARCHAR(150) NOT NULL,
   `description` TEXT NULL,
   `status` ENUM('draft', 'published') NOT NULL DEFAULT 'draft',
@@ -115,10 +116,16 @@ CREATE TABLE IF NOT EXISTS `pw_db`.`course` (
   `deleted_at` DATETIME NULL,
   PRIMARY KEY (`course_id`),
   INDEX `fk_Course_User_idx` (`user_id` ASC),
+  INDEX `fk_Course_Media_idx` (`thumbnail_media_id` ASC),
   CONSTRAINT `fk_Course_User`
     FOREIGN KEY (`user_id`)
     REFERENCES `pw_db`.`user` (`user_id`)
     ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_Course_Media`
+    FOREIGN KEY (`thumbnail_media_id`)
+    REFERENCES `pw_db`.`media` (`media_id`)
+    ON DELETE SET NULL
     ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -150,6 +157,7 @@ CREATE TABLE IF NOT EXISTS `pw_db`.`lecture` (
 CREATE TABLE IF NOT EXISTS `pw_db`.`post` (
   `post_id` INT NOT NULL AUTO_INCREMENT,
   `blog_id` INT NOT NULL,
+  `featured_media_id` INT NULL,
   `title` VARCHAR(150) NOT NULL,
   `slug` VARCHAR(255) NOT NULL,
   `content` TEXT NOT NULL,
@@ -161,10 +169,16 @@ CREATE TABLE IF NOT EXISTS `pw_db`.`post` (
   PRIMARY KEY (`post_id`),
   UNIQUE INDEX `slug_UNIQUE` (`slug` ASC),
   INDEX `fk_Post_Blog_idx` (`blog_id` ASC),
+  INDEX `fk_Post_Media_idx` (`featured_media_id` ASC),
   CONSTRAINT `fk_Post_Blog`
     FOREIGN KEY (`blog_id`)
     REFERENCES `pw_db`.`blog` (`blog_id`)
     ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_Post_Media`
+    FOREIGN KEY (`featured_media_id`)
+    REFERENCES `pw_db`.`media` (`media_id`)
+    ON DELETE SET NULL
     ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -193,90 +207,17 @@ CREATE TABLE IF NOT EXISTS `pw_db`.`project` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------
--- Table `pw_db`.`certification_media`
+-- Table `pw_db`.`entity_media`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `pw_db`.`certification_media` (
-  `cert_id` INT NOT NULL,
+CREATE TABLE IF NOT EXISTS `pw_db`.`entity_media` (
   `media_id` INT NOT NULL,
+  `entity_id` INT NOT NULL,
+  `entity_type` VARCHAR(45) NOT NULL,
+  `role` VARCHAR(45) NULL,
   `attached_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`cert_id`, `media_id`),
-  INDEX `fk_CertificationMedia_Certification_idx` (`cert_id` ASC),
-  INDEX `fk_CertificationMedia_Media_idx` (`media_id` ASC),
-  CONSTRAINT `fk_CertificationMedia_Certification`
-    FOREIGN KEY (`cert_id`)
-    REFERENCES `pw_db`.`certification` (`cert_id`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
-  CONSTRAINT `fk_CertificationMedia_Media`
-    FOREIGN KEY (`media_id`)
-    REFERENCES `pw_db`.`media` (`media_id`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- -----------------------------------------------------
--- Table `pw_db`.`course_media`
--- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `pw_db`.`course_media` (
-  `course_id` INT NOT NULL,
-  `media_id` INT NOT NULL,
-  `is_thumbnail` TINYINT(1) NOT NULL DEFAULT 0,
-  `attached_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`course_id`, `media_id`),
-  INDEX `fk_CourseMedia_Course_idx` (`course_id` ASC),
-  INDEX `fk_CourseMedia_Media_idx` (`media_id` ASC),
-  CONSTRAINT `fk_CourseMedia_Course`
-    FOREIGN KEY (`course_id`)
-    REFERENCES `pw_db`.`course` (`course_id`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
-  CONSTRAINT `fk_CourseMedia_Media`
-    FOREIGN KEY (`media_id`)
-    REFERENCES `pw_db`.`media` (`media_id`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- -----------------------------------------------------
--- Table `pw_db`.`lecture_media`
--- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `pw_db`.`lecture_media` (
-  `lecture_id` INT NOT NULL,
-  `media_id` INT NOT NULL,
-  `media_role` VARCHAR(45) NULL,
-  `attached_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`lecture_id`, `media_id`),
-  INDEX `fk_LectureMedia_Lecture_idx` (`lecture_id` ASC),
-  INDEX `fk_LectureMedia_Media_idx` (`media_id` ASC),
-  CONSTRAINT `fk_LectureMedia_Lecture`
-    FOREIGN KEY (`lecture_id`)
-    REFERENCES `pw_db`.`lecture` (`lecture_id`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
-  CONSTRAINT `fk_LectureMedia_Media`
-    FOREIGN KEY (`media_id`)
-    REFERENCES `pw_db`.`media` (`media_id`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- -----------------------------------------------------
--- Table `pw_db`.`post_media`
--- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `pw_db`.`post_media` (
-  `post_id` INT NOT NULL,
-  `media_id` INT NOT NULL,
-  `is_featured_image` TINYINT(1) NOT NULL DEFAULT 0,
-  `attached_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`post_id`, `media_id`),
-  INDEX `fk_PostMedia_Post_idx` (`post_id` ASC),
-  INDEX `fk_PostMedia_Media_idx` (`media_id` ASC),
-  CONSTRAINT `fk_PostMedia_Post`
-    FOREIGN KEY (`post_id`)
-    REFERENCES `pw_db`.`post` (`post_id`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
-  CONSTRAINT `fk_PostMedia_Media`
+  PRIMARY KEY (`media_id`, `entity_id`, `entity_type`),
+  INDEX `fk_EntityMedia_Media_idx` (`media_id` ASC),
+  CONSTRAINT `fk_EntityMedia_Media`
     FOREIGN KEY (`media_id`)
     REFERENCES `pw_db`.`media` (`media_id`)
     ON DELETE CASCADE
