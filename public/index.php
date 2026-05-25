@@ -63,6 +63,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $contAuth->showDashboard();
         exit;
     }
+
+    // Handles Create routes securely
+    if ($action === 'create') {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        // Session Check
+        if (empty($_SESSION['username'])) {
+            header('Location: index.php?action=login&error=' . urlencode('Please login first.'));
+            exit;
+        }
+
+        $entity = $_GET['entity'] ?? '';
+        $allowedEntities = [
+            'project'       => '../app/Views/user/OwnerView/Project/crud.php',
+            'certification' => '../app/Views/user/OwnerView/Certification/crud.php',
+            'blog'          => '../app/Views/user/OwnerView/Blog/crud.php',
+            'blogpost'      => '../app/Views/user/OwnerView/BlogPost/crud.php',
+            'course'        => '../app/Views/user/OwnerView/Course/crud.php',
+            'lecture'       => '../app/Views/user/OwnerView/Lecture/crud.php',
+        ];
+
+        if (array_key_exists($entity, $allowedEntities)) {
+            require_once __DIR__ . '/' . $allowedEntities[$entity];
+            exit;
+        } else {
+            echo "Invalid entity specified.";
+            exit;
+        }
+    }
 }
 
 if (session_status() === PHP_SESSION_NONE) {

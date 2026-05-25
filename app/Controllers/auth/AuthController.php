@@ -88,7 +88,7 @@ class AuthController
             if (!$user) {
                 return false;
             }
-            $this->startSession($user->getUsername(), $user->getUserRole());
+            $this->startSession($user->getUserId(), $user->getUsername(), $user->getUserRole());
 
             if ($_SESSION['user_role'] === 'user') {
                 header('Location: index.php?action=dashboard');
@@ -117,12 +117,13 @@ class AuthController
         require_once __DIR__ . '/../../Views/auth/login.php';
     }
 
-    public function startSession($username, $role) //
+    public function startSession($userId, $username, $role) //
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
+        $_SESSION['user_id'] = $userId;
         $_SESSION['username'] = $username;
         $_SESSION['user_role'] = $role;
     }

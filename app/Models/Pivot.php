@@ -91,6 +91,11 @@ class Pivot
         return new self(null, null, null, $post_id, null, $media_id, 0, $is_featured_image, null, null, $attached_at, null);
     }
 
+    public static function fromProjectMedia($project_id, $media_id, $media_role, $attached_at)
+    {
+        return new self(null, null, null, null, $project_id, $media_id, 0, 0, $media_role, null, $attached_at, null);
+    }
+
     public static function fromPostProjectMention($post_id, $project_id, $mention_context, $mentioned_at)
     {
         return new self(null, null, null, $post_id, $project_id, null, 0, 0, null, $mention_context, null, $mentioned_at);

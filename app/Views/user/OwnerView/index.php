@@ -8,7 +8,8 @@ $pageTitles = [
     'certifications' => 'Certifications Management',
     'blogs' => 'Blogs & Posts',
     'courses' => 'Courses',
-    'view_course' => 'Course Curriculum'
+    'view_course' => 'Course Curriculum',
+    'media' => 'Media Library'
 ];
 $title = isset($pageTitles[$page]) ? $pageTitles[$page] : 'Admin Dashboard';
 ?>
@@ -176,12 +177,12 @@ $title = isset($pageTitles[$page]) ? $pageTitles[$page] : 'Admin Dashboard';
     <!-- Sidebar Layout -->
     <aside>
         <div class="logo">Admin Panel</div>
-        <a href="?page=dashboard" class="<?= $page === 'dashboard' ? 'active' : '' ?>">Dashboard Overview</a>
-        <a href="?page=projects" class="<?= $page === 'projects' ? 'active' : '' ?>">Projects</a>
-        <a href="?page=certifications" class="<?= $page === 'certifications' ? 'active' : '' ?>">Certifications</a>
-        <a href="?page=blogs" class="<?= $page === 'blogs' ? 'active' : '' ?>">Blogs & Posts</a>
-        <a href="?page=courses" class="<?= ($page === 'courses' || $page === 'view_course') ? 'active' : '' ?>">Courses</a>
-        <a href="Media/crud.php">Media Library</a>
+        <a href="?action=dashboard&page=dashboard" class="<?= $page === 'dashboard' ? 'active' : '' ?>">Dashboard Overview</a>
+        <a href="?action=dashboard&page=projects" class="<?= $page === 'projects' ? 'active' : '' ?>">Projects</a>
+        <a href="?action=dashboard&page=certifications" class="<?= $page === 'certifications' ? 'active' : '' ?>">Certifications</a>
+        <a href="?action=dashboard&page=blogs" class="<?= $page === 'blogs' ? 'active' : '' ?>">Blogs & Posts</a>
+        <a href="?action=dashboard&page=courses" class="<?= ($page === 'courses' || $page === 'view_course') ? 'active' : '' ?>">Courses</a>
+        <a href="?action=dashboard&page=media" class="<?= $page === 'media' ? 'active' : '' ?>">Media Library</a>
     </aside>
 
     <!-- Main Content Area -->
@@ -190,8 +191,10 @@ $title = isset($pageTitles[$page]) ? $pageTitles[$page] : 'Admin Dashboard';
             <!-- Dynamic Title based on the active tab -->
             <h1><?= htmlspecialchars($title) ?></h1>
             <div class="top-nav">
-                <a href="/" target="_blank">View Live Site</a>
-                <a href="/logout" class="logout">Logout</a>
+                <a href="index.php" target="_blank">View Live Site</a>
+                <form action="index.php?action=logout" method="POST" style="display:inline-block; margin: 0;">
+                    <button type="submit" class="logout" style="border:none; cursor:pointer; font-size:16px;">Logout</button>
+                </form>
             </div>
         </div>
 
@@ -204,7 +207,7 @@ $title = isset($pageTitles[$page]) ? $pageTitles[$page] : 'Admin Dashboard';
         <?php elseif ($page === 'projects'): ?>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <p>Showing all database records for: <strong>Projects</strong></p>
-                <a href="Project/crud.php" class="btn btn-primary">+ Create New Project</a>
+                <a href="index.php?action=create&entity=project" class="btn btn-primary">+ Create New Project</a>
             </div>
             <table>
                 <thead>
@@ -218,17 +221,7 @@ $title = isset($pageTitles[$page]) ? $pageTitles[$page] : 'Admin Dashboard';
                 </thead>
                 <tbody>
                     <tr>
-                        <td>45</td>
-                        <td><strong>Weather App</strong></td>
-                        <td><a href="#" target="_blank">weather.mywebsite.com</a></td>
-                        <td><span class="status status-active">Active</span></td>
-                        <td>
-                            <a href="Project/crud.php?id=45" class="btn btn-sm btn-edit">Edit</a>
-                            <form action="delete_handler.php" method="POST" style="display:inline-block; margin: 0;">
-                                <input type="hidden" name="entity_type" value="project"><input type="hidden" name="id" value="45">
-                                <button type="submit" class="btn btn-sm btn-delete" onclick="return confirm('Delete this project?');">Delete</button>
-                            </form>
-                        </td>
+                        <td colspan="5" style="text-align: center;">No projects found.</td>
                     </tr>
                 </tbody>
             </table>
@@ -236,7 +229,7 @@ $title = isset($pageTitles[$page]) ? $pageTitles[$page] : 'Admin Dashboard';
         <?php elseif ($page === 'certifications'): ?>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <p>Showing all database records for: <strong>Certifications</strong></p>
-                <a href="Certification/crud.php" class="btn btn-primary">+ Add New Certification</a>
+                <a href="index.php?action=create&entity=certification" class="btn btn-primary">+ Add New Certification</a>
             </div>
             <table>
                 <thead>
@@ -250,17 +243,7 @@ $title = isset($pageTitles[$page]) ? $pageTitles[$page] : 'Admin Dashboard';
                 </thead>
                 <tbody>
                     <tr>
-                        <td>12</td>
-                        <td><strong>AWS Solutions Architect</strong></td>
-                        <td>Amazon Web Services</td>
-                        <td><span class="status status-active">Active</span></td>
-                        <td>
-                            <a href="Certification/crud.php?id=12" class="btn btn-sm btn-edit">Edit</a>
-                            <form action="delete_handler.php" method="POST" style="display:inline-block; margin: 0;">
-                                <input type="hidden" name="entity_type" value="certification"><input type="hidden" name="id" value="12">
-                                <button type="submit" class="btn btn-sm btn-delete" onclick="return confirm('Delete this cert?');">Delete</button>
-                            </form>
-                        </td>
+                        <td colspan="5" style="text-align: center;">No certifications found.</td>
                     </tr>
                 </tbody>
             </table>
@@ -269,8 +252,8 @@ $title = isset($pageTitles[$page]) ? $pageTitles[$page] : 'Admin Dashboard';
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <p>Showing all database records for: <strong>Blogs & Posts</strong></p>
                 <div>
-                    <a href="Blog/crud.php" class="btn btn-sm" style="background:#e2e6ea; color:#333;">+ Create Blog Feed</a>
-                    <a href="BlogPost/crud.php" class="btn btn-primary">+ Write New Post</a>
+                    <a href="index.php?action=create&entity=blog" class="btn btn-sm" style="background:#e2e6ea; color:#333;">+ Create Blog Feed</a>
+                    <a href="index.php?action=create&entity=blogpost" class="btn btn-primary">+ Write New Post</a>
                 </div>
             </div>
             <table>
@@ -285,22 +268,7 @@ $title = isset($pageTitles[$page]) ? $pageTitles[$page] : 'Admin Dashboard';
                 </thead>
                 <tbody>
                     <tr>
-                        <td>88</td>
-                        <td><strong>Tech Updates</strong></td>
-                        <td>Blog Feed (Parent)</td>
-                        <td><span class="status status-active">Active</span></td>
-                        <td>
-                            <a href="Blog/crud.php?id=88" class="btn btn-sm btn-edit">Edit</a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>101</td>
-                        <td><strong>My PHP Journey</strong></td>
-                        <td>Post</td>
-                        <td><span class="status status-draft">Draft</span></td>
-                        <td>
-                            <a href="BlogPost/crud.php?id=101" class="btn btn-sm btn-edit">Edit</a>
-                        </td>
+                        <td colspan="5" style="text-align: center;">No blogs & posts found.</td>
                     </tr>
                 </tbody>
             </table>
@@ -309,7 +277,7 @@ $title = isset($pageTitles[$page]) ? $pageTitles[$page] : 'Admin Dashboard';
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <p>Showing all database records for: <strong>Courses</strong></p>
                 <div>
-                    <a href="Course/crud.php" class="btn btn-primary">+ Create Course</a>
+                    <a href="index.php?action=create&entity=course" class="btn btn-primary">+ Create Course</a>
                 </div>
             </div>
             <table>
@@ -323,27 +291,17 @@ $title = isset($pageTitles[$page]) ? $pageTitles[$page] : 'Admin Dashboard';
                 </thead>
                 <tbody>
                     <tr>
-                        <td>3</td>
-                        <td><strong>Advanced PHP OOP</strong></td>
-                        <td><span class="status status-active">Published</span></td>
-                        <td>
-                            <a href="?page=view_course&id=3" class="btn btn-sm btn-primary" style="background: #17a2b8; color: white;">Manage Lectures</a>
-                            <a href="Course/crud.php?id=3" class="btn btn-sm btn-edit">Edit</a>
-                            <form action="delete_handler.php" method="POST" style="display:inline-block; margin: 0;">
-                                <input type="hidden" name="entity_type" value="course"><input type="hidden" name="id" value="3">
-                                <button type="submit" class="btn btn-sm btn-delete" onclick="return confirm('Delete this course?');">Delete</button>
-                            </form>
-                        </td>
+                        <td colspan="4" style="text-align: center;">No courses found.</td>
                     </tr>
                 </tbody>
             </table>
 
         <?php elseif ($page === 'view_course'): ?>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <p>Curriculum for Course ID: <strong><?= isset($_GET['id']) ? htmlspecialchars($_GET['id']) : '3' ?> (Advanced PHP OOP)</strong></p>
+                <p>Curriculum for Course ID: <strong><?= isset($_GET['id']) ? htmlspecialchars($_GET['id']) : '' ?></strong></p>
                 <div>
-                    <a href="?page=courses" class="btn btn-sm" style="background:#e2e6ea; color:#333;">&larr; Back to Courses</a>
-                    <a href="Lecture/crud.php?course_id=<?= isset($_GET['id']) ? htmlspecialchars($_GET['id']) : '3' ?>" class="btn btn-primary">+ Add New Lecture</a>
+                    <a href="?action=dashboard&page=courses" class="btn btn-sm" style="background:#e2e6ea; color:#333;">&larr; Back to Courses</a>
+                    <a href="index.php?action=create&entity=lecture&course_id=<?= isset($_GET['id']) ? htmlspecialchars($_GET['id']) : '' ?>" class="btn btn-primary">+ Add New Lecture</a>
                 </div>
             </div>
             <table>
@@ -358,17 +316,30 @@ $title = isset($pageTitles[$page]) ? $pageTitles[$page] : 'Admin Dashboard';
                 </thead>
                 <tbody>
                     <tr>
-                        <td>14</td>
-                        <td><strong>Chapter 1: Traits</strong></td>
-                        <td>1</td>
-                        <td><span class="status status-active">Active</span></td>
-                        <td>
-                            <a href="Lecture/crud.php?id=14&course_id=<?= isset($_GET['id']) ? htmlspecialchars($_GET['id']) : '3' ?>" class="btn btn-sm btn-edit">Edit</a>
-                            <form action="delete_handler.php" method="POST" style="display:inline-block; margin: 0;">
-                                <input type="hidden" name="entity_type" value="lecture"><input type="hidden" name="id" value="14">
-                                <button type="submit" class="btn btn-sm btn-delete" onclick="return confirm('Delete this lecture?');">Delete</button>
-                            </form>
-                        </td>
+                        <td colspan="5" style="text-align: center;">No lectures found for this course.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        <?php elseif ($page === 'media'): ?>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <p>Showing all database records for: <strong>Media</strong></p>
+                <a href="#upload" class="btn btn-primary">+ Upload Media</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>File Name</th>
+                        <th>Type</th>
+                        <th>Size</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" style="text-align: center;">No media files found.</td>
                     </tr>
                 </tbody>
             </table>

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/app/Services/logger.php';
 
 // Global handler 
 // 3. Centralized Exception Handling (Observability)
@@ -13,9 +14,6 @@ set_exception_handler(function(Throwable $e) {
         'user' => $_SESSION['username'] ?? 'guest',
         'url' => $_SERVER['REQUEST_URI'] ?? null,
     ]);
-    
-    // Send to monitoring service (e.g., Sentry, Rollbar)
-    sendToExternalMonitoring($e);
     
     // Show safe error to user
     http_response_code(500);

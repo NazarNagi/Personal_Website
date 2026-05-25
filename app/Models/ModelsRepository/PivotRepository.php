@@ -163,6 +163,58 @@ class PivotRepository
         }
         return $pivots;
     }
+    // attachMediaToProject(projectId, mediaId, mediaRole = 'gallery')
+    public function attachMediaToProject($projectId, $mediaId, $mediaRole = 'gallery')
+    {
+        $sql = 'INSERT INTO entity_media(entity_id, entity_type, media_id, role) VALUES(:entityId, :entityType, :mediaId, :role)';
+        $stmt = $this->pdo->prepare($sql);
+
+        $success = $stmt->execute([
+            ':entityId' => $projectId,
+            ':entityType' => 'project',
+            ':mediaId' => $mediaId,
+            ':role' => $mediaRole
+        ]);
+
+        return $success;
+    }
+
+    // detachMediaFromProject(projectId, mediaId)
+    public function detachMediaFromProject($projectId, $mediaId)
+    {
+        $sql = 'DELETE FROM entity_media WHERE entity_id = :entityId AND entity_type = :entityType AND media_id = :mediaId';
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([
+            ':entityId' => $projectId,
+            ':entityType' => 'project',
+            ':mediaId' => $mediaId
+        ]);
+    }
+
+    // listProjectMedia(projectId)
+    public function listProjectMedia($projectId)
+    {
+        $sql = 'SELECT * FROM entity_media WHERE entity_id = :entityId AND entity_type = :entityType';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            ':entityId' => $projectId,
+            ':entityType' => 'project'
+        ]);
+
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $pivots = [];
+
+        foreach ($results as $row) {
+            $pivots[] = Pivot::fromProjectMedia(
+                $row['entity_id'],
+                $row['media_id'],
+                $row['role'],
+                $row['attached_at']
+            );
+        }
+        return $pivots;
+    }
     // attachMediaToCertification(certId, mediaId)
     public function attachMediaToCertification($certId, $mediaId)
     {

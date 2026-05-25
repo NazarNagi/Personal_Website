@@ -77,6 +77,24 @@ class ProjectRepository
         return $projects;
     }
 
+    public function findTrashedById($id)
+    {
+        $sql = 'SELECT * FROM project 
+                WHERE project_id = :project_id 
+                AND deleted_at IS NOT NULL
+                LIMIT 1';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':project_id' => $id]);
+
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$result) {
+            return null;
+        }
+
+        return $this->mapRowToProject($result);
+    }
+
     public function createProject(Project $project)
     {
         // DB handles project_id, created_at, and deleted_at
@@ -96,7 +114,12 @@ class ProjectRepository
             ':status'         => $project->getProjectStatus()
         ]);
 
-        return $success;
+        if ($success) {
+            $project->setProjectId($this->pdo->lastInsertId());
+            return true;
+        }
+
+        return false;
     }
 
     public function updateProject($id, Project $project)
@@ -175,7 +198,7 @@ class ProjectRepository
     }
 
     //Suggested
-    public function findAllForAdmin($limit, $offset)
+    public function findAllForUser($limit, $offset)
     {
         // No WHERE clause for status or deleted_at, we want to see it all
         $sql = 'SELECT * FROM project 

@@ -36,7 +36,7 @@ class User
     }
 
     // Getters
-    public function getId()
+    public function getUserId()
     {
         return $this->user_id;
     }

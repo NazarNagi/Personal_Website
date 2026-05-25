@@ -16,7 +16,7 @@ $emailInput = trim($_GET['email'] ?? '');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Signup</title>
-    <link rel="stylesheet" href="assets/auth.css">
+    <link rel="stylesheet" href="../../../public/assets/auth.css">
 </head>
 
 <body>
