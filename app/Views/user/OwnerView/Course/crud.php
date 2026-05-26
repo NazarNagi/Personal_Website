@@ -6,38 +6,46 @@ $btnText = $isEdit ? "Update Course" : "Save Course";
 
 function escCourse($val) { return htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8'); }
 ?>
-<div class="course-form-container" style="max-width: 800px; margin: 0 auto; padding: 20px; font-family: sans-serif;">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title><?= $title ?></title>
+    <link rel="stylesheet" href="assets/admin.css">
+</head>
+<body style="background: #f4f7f6; padding: 40px 20px;">
+<div class="crud-container">
     <h2><?= $title ?></h2>
-    <p style="color: #666; font-size: 0.9em; margin-bottom: 20px;">Use this to create a new Course category. Later, you can assign individual Lectures to this Course.</p>
-    <form action="<?= $actionUrl ?>" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 15px;">
+    <p class="form-help">Use this to create a new Course category. Later, you can assign individual Lectures to this Course.</p>
+    <form action="<?= $actionUrl ?>" method="POST" enctype="multipart/form-data" class="crud-form">
 
-        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
-            <legend style="font-weight: bold;">Course Details</legend>
+        <fieldset class="crud-fieldset">
+            <legend>Course Details</legend>
 
-            <div style="margin-bottom: 10px;">
-                <label for="title" style="display: block; margin-bottom: 5px;">Course Title *</label>
-                <input type="text" id="title" name="title" value="<?= $isEdit ? escCourse($course->getTitle()) : '' ?>" required style="width: 100%; padding: 8px; box-sizing: border-box;" placeholder="e.g. Introduction to PHP">
+            <div class="form-group">
+                <label for="title" class="form-label">Course Title *</label>
+                <input type="text" id="title" name="title" value="<?= $isEdit ? escCourse($course->getTitle()) : '' ?>" required class="form-control" placeholder="e.g. Introduction to PHP">
             </div>
 
-            <div style="margin-bottom: 10px;">
-                <label for="description" style="display: block; margin-bottom: 5px;">Description</label>
-                <textarea id="description" name="description" rows="4" style="width: 100%; padding: 8px; box-sizing: border-box;" placeholder="What will students learn?"><?= $isEdit ? escCourse($course->getDescription()) : '' ?></textarea>
+            <div class="form-group">
+                <label for="description" class="form-label">Description</label>
+                <textarea id="description" name="description" rows="4" class="form-control" placeholder="What will students learn?"><?= $isEdit ? escCourse($course->getDescription()) : '' ?></textarea>
             </div>
 
-            <div style="margin-bottom: 10px;">
-                <label for="status" style="display: block; margin-bottom: 5px;">Visibility Status</label>
-                <select id="status" name="status" style="width: 100%; padding: 8px; box-sizing: border-box;">
+            <div class="form-group">
+                <label for="status" class="form-label">Visibility Status</label>
+                <select id="status" name="status" class="form-control">
                     <option value="published" <?= $isEdit && $course->getStatus() === 'published' ? 'selected' : '' ?>>Active / Visible</option>
                     <option value="draft" <?= $isEdit && $course->getStatus() === 'draft' ? 'selected' : '' ?>>Disabled / Hidden</option>
                 </select>
             </div>
         </fieldset>
 
-        <div style="display: flex; gap: 15px; margin-top: 10px;">
-            <a href="index.php?action=dashboard&page=courses" style="padding: 12px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; font-size: 16px; text-align: center;">Cancel / Go Back</a>
-            <button type="submit" style="padding: 12px 20px; background-color: #007BFF; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; flex: 1;">
-                <?= $btnText ?>
-            </button>
+        <div class="form-actions">
+            <a href="index.php?action=dashboard&page=courses" class="btn btn-secondary">Cancel / Go Back</a>
+            <button type="submit" class="btn btn-primary"><?= $btnText ?></button>
         </div>
     </form>
 </div>
+</body>
+</html>

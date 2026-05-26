@@ -18,16 +18,24 @@ if (empty($courses)) {
 
 function escLecture($val) { return htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8'); }
 ?>
-<div class="lecture-form-container" style="max-width: 800px; margin: 0 auto; padding: 20px; font-family: sans-serif;">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title><?= $title ?></title>
+    <link rel="stylesheet" href="assets/admin.css">
+</head>
+<body style="background: #f4f7f6; padding: 40px 20px;">
+<div class="crud-container">
     <h2><?= $title ?></h2>
-    <form action="<?= $actionUrl ?>" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 15px;">
+    <form action="<?= $actionUrl ?>" method="POST" enctype="multipart/form-data" class="crud-form">
         
-        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
-            <legend style="font-weight: bold;">Lecture Details</legend>
+        <fieldset class="crud-fieldset">
+            <legend>Lecture Details</legend>
             
-            <div style="margin-bottom: 10px;">
-                <label for="course_id" style="display: block; margin-bottom: 5px;">Select Parent Course *</label>
-                <select id="course_id" name="course_id" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+            <div class="form-group">
+                <label for="course_id" class="form-label">Select Parent Course *</label>
+                <select id="course_id" name="course_id" required class="form-control">
                     <option value="">-- Select a Course --</option>
                     <?php foreach($courses as $c): ?>
                         <option value="<?= $c->getCourseId() ?>" <?= ($isEdit && $lecture->getCourseId() == $c->getCourseId()) ? 'selected' : '' ?>>
@@ -37,40 +45,38 @@ function escLecture($val) { return htmlspecialchars((string)$val, ENT_QUOTES, 'U
                 </select>
             </div>
 
-            <div style="margin-bottom: 10px;">
-                <label for="title" style="display: block; margin-bottom: 5px;">Lecture Title *</label>
-                <input type="text" id="title" name="title" value="<?= $isEdit ? escLecture($lecture->getTitle()) : '' ?>" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+            <div class="form-group">
+                <label for="title" class="form-label">Lecture Title *</label>
+                <input type="text" id="title" name="title" value="<?= $isEdit ? escLecture($lecture->getTitle()) : '' ?>" required class="form-control">
             </div>
 
-            <div style="margin-bottom: 10px;">
-                <label for="order_index" style="display: block; margin-bottom: 5px;">Lecture Order (e.g., 1, 2, 3)</label>
-                <input type="number" id="order_index" name="order_index" value="<?= $isEdit ? (int)$lecture->getOrderIndex() : '0' ?>" style="width: 100%; padding: 8px; box-sizing: border-box;">
+            <div class="form-group">
+                <label for="order_index" class="form-label">Lecture Order (e.g., 1, 2, 3)</label>
+                <input type="number" id="order_index" name="order_index" value="<?= $isEdit ? (int)$lecture->getOrderIndex() : '0' ?>" class="form-control">
             </div>
 
-            <div style="margin-bottom: 0;">
-                <label for="content" style="display: block; margin-bottom: 5px;">Content</label>
-                <textarea id="content" name="content" rows="12" style="width: 100%; padding: 8px; box-sizing: border-box; font-family: monospace;"><?= $isEdit ? escLecture($lecture->getContent()) : '' ?></textarea>
-            </div>
-        </fieldset>
-
-        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
-            <legend style="font-weight: bold;">Publishing Settings</legend>
-            <div style="display: flex; gap: 15px;">
-                <div style="flex: 1;">
-                    <label for="lecture_status" style="display: block; margin-bottom: 5px;">Visibility Status</label>
-                    <select id="lecture_status" name="lecture_status" style="width: 100%; padding: 8px; box-sizing: border-box;">
-                        <option value="1" <?= $isEdit && $lecture->getLectureStatus() == 1 ? 'selected' : '' ?>>Active / Visible</option>
-                        <option value="0" <?= $isEdit && $lecture->getLectureStatus() == 0 ? 'selected' : '' ?>>Hidden / Archive</option>
-                    </select>
-                </div>
+            <div class="form-group">
+                <label for="content" class="form-label">Content</label>
+                <textarea id="content" name="content" rows="12" class="form-control" style="font-family: monospace;"><?= $isEdit ? escLecture($lecture->getContent()) : '' ?></textarea>
             </div>
         </fieldset>
 
-        <div style="display: flex; gap: 15px; margin-top: 10px;">
-            <a href="index.php?action=dashboard&page=courses" style="padding: 12px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; font-size: 16px; text-align: center;">Cancel / Go Back</a>
-            <button type="submit" style="padding: 12px 20px; background-color: #007BFF; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; flex: 1;">
-                <?= $btnText ?>
-            </button>
+        <fieldset class="crud-fieldset">
+            <legend>Publishing Settings</legend>
+            <div class="form-group">
+                <label for="lecture_status" class="form-label">Visibility Status</label>
+                <select id="lecture_status" name="lecture_status" class="form-control">
+                    <option value="1" <?= $isEdit && $lecture->getLectureStatus() == 1 ? 'selected' : '' ?>>Active / Visible</option>
+                    <option value="0" <?= $isEdit && $lecture->getLectureStatus() == 0 ? 'selected' : '' ?>>Hidden / Archive</option>
+                </select>
+            </div>
+        </fieldset>
+
+        <div class="form-actions">
+            <a href="index.php?action=dashboard&page=courses" class="btn btn-secondary">Cancel / Go Back</a>
+            <button type="submit" class="btn btn-primary"><?= $btnText ?></button>
         </div>
     </form>
 </div>
+</body>
+</html>
