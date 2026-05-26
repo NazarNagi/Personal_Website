@@ -4,12 +4,6 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-if (!function_exists('e')) {
-    function e($value) {
-        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-    }
-}
-
 if (!function_exists('frontControllerUrl')) {
     function frontControllerUrl($params = []) {
         $base = '/PHP/Personal_Website/public/index.php';
@@ -27,7 +21,6 @@ if (!function_exists('assetUrl')) {
 }
 
 $isLoggedIn = !empty($_SESSION['username']);
-$username = $_SESSION['username'] ?? null;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -35,161 +28,121 @@ $username = $_SESSION['username'] ?? null;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Professional Portfolio Platform - Showcase Your Work</title>
-    <!-- Load guest.css for base navbar/footer -->
-    <link rel="stylesheet" href="<?php echo assetUrl('assets/guest.css'); ?>">
-    <!-- Load home.css for premium homepage design -->
+    <title>Professional Portfolio Platform</title>
     <link rel="stylesheet" href="<?php echo assetUrl('assets/home.css'); ?>">
-    <style>
-        /* Homepage Specific Navbar/Footer Overrides for Dark Theme integration */
-        nav {
-            background: rgba(11, 15, 25, 0.8) !important;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
-            backdrop-filter: blur(16px);
-        }
-        .logo, .nav-menu a { color: #FFFFFF !important; }
-        .nav-menu a:hover { color: #00F0FF !important; }
-        .nav-search { background: rgba(255,255,255,0.05) !important; border: 1px solid rgba(255,255,255,0.1) !important; }
-        .nav-search input { color: white !important; }
-        .btn-login { background: rgba(255,255,255,0.1) !important; color: white !important; }
-        .btn-login:hover { background: rgba(255,255,255,0.2) !important; }
-        
-        footer { border-top: 1px solid rgba(255, 255, 255, 0.05); }
-    </style>
 </head>
 
 <body>
-    <!-- Background Glow Effects -->
-    <div class="bg-glow bg-glow-top"></div>
-    <div class="bg-glow bg-glow-bottom"></div>
-
-    <!-- NAVBAR PARTIAL -->
-    <?php require_once __DIR__ . '/../partials/_navbar.php'; ?>
-
-    <!-- PREMIUM HERO SECTION -->
-    <section class="home-hero">
-        <div class="hero-badge">🚀 The Ultimate Portfolio Builder</div>
-        <h1>Create Your <span class="text-gradient">Digital Legacy</span></h1>
-        <p>A unified platform to host your projects, write technical blogs, offer educational courses, and showcase your hard-earned certifications to the world.</p>
-        
-        <div class="hero-actions">
+    <!-- CUSTOM HOMEPAGE NAVBAR -->
+    <nav class="home-nav">
+        <a href="#" class="logo">Portfolify</a>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#features">Features</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <div class="nav-actions">
             <?php if (!$isLoggedIn): ?>
-                <a href="<?php echo frontControllerUrl(['action' => 'signup']); ?>" class="btn-premium btn-glow">Start Building Free</a>
-                <a href="<?php echo frontControllerUrl(['action' => 'login']); ?>" class="btn-premium btn-primary">Sign In</a>
+                <a href="<?php echo frontControllerUrl(['action' => 'login']); ?>" class="btn btn-outline">Login</a>
+                <a href="<?php echo frontControllerUrl(['action' => 'signup']); ?>" class="btn btn-primary">Sign Up</a>
             <?php else: ?>
-                <a href="<?php echo frontControllerUrl(['action' => 'dashboard']); ?>" class="btn-premium btn-glow">Enter Dashboard</a>
+                <a href="<?php echo frontControllerUrl(['action' => 'dashboard']); ?>" class="btn btn-primary">Dashboard</a>
             <?php endif; ?>
         </div>
-        
-        <div class="hero-visuals">
-            <div class="glass-card card-1">
-                <div class="card-header">
-                    <div class="card-icon" style="color: var(--neon-cyan)">📁</div>
-                    <span>Project Showcase</span>
-                </div>
-                <div class="skeleton-line"></div>
-                <div class="skeleton-line short"></div>
-                <div class="skeleton-line"></div>
-            </div>
-            
-            <div class="glass-card card-2">
-                <div class="card-header">
-                    <div class="card-icon" style="color: var(--neon-purple)">📝</div>
-                    <span>Blog Platform</span>
-                </div>
-                <div class="skeleton-line"></div>
-                <div class="skeleton-line"></div>
-                <div class="skeleton-line short"></div>
-                <div class="skeleton-line"></div>
-            </div>
-            
-            <div class="glass-card card-3">
-                <div class="card-header">
-                    <div class="card-icon" style="color: var(--neon-pink)">🎓</div>
-                    <span>Courses</span>
-                </div>
-                <div class="skeleton-line short"></div>
-                <div class="skeleton-line"></div>
-            </div>
-        </div>
-    </section>
+    </nav>
 
-    <!-- FEATURES BENTO GRID -->
-    <section class="features-section" id="features">
-        <h2 class="section-title">Everything You Need</h2>
-        <p class="section-subtitle">A complete suite of tools to elevate your professional presence</p>
-        
-        <div class="bento-grid">
-            <div class="bento-item span-2-col span-2-row">
-                <div class="bento-icon">💻</div>
-                <h3 class="bento-title">Developer Portfolios</h3>
-                <p class="bento-desc">Showcase your coding projects with rich case studies, repository links, and live demos. Perfect for software engineers and designers looking to highlight their technical capabilities.</p>
-            </div>
-            
-            <div class="bento-item">
-                <div class="bento-icon">✍️</div>
-                <h3 class="bento-title">Integrated Blog</h3>
-                <p class="bento-desc">Write and publish articles seamlessly. Build an audience and establish yourself as an industry thought leader.</p>
-            </div>
-            
-            <div class="bento-item">
-                <div class="bento-icon">🏆</div>
-                <h3 class="bento-title">Certifications</h3>
-                <p class="bento-desc">Display your badges and credentials in a verified, professional format to build instant trust.</p>
-            </div>
-            
-            <div class="bento-item span-2-col">
-                <div class="bento-icon">🎓</div>
-                <h3 class="bento-title">Course Management System</h3>
-                <p class="bento-desc">Not just a portfolio—a teaching platform. Create structured courses, organize lectures, and share your knowledge with students worldwide in a beautiful, distraction-free environment.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- HOW IT WORKS (TIMELINE) -->
-    <section class="workflow-section">
-        <h2 class="section-title">How It Works</h2>
-        <p class="section-subtitle">Get your professional site running in minutes</p>
-        
-        <div class="workflow-container">
-            <div class="step">
-                <div class="step-number">1</div>
-                <h4 class="step-title">Create Account</h4>
-                <p class="step-desc">Sign up and get instant access to the builder dashboard.</p>
-            </div>
-            <div class="step">
-                <div class="step-number">2</div>
-                <h4 class="step-title">Add Content</h4>
-                <p class="step-desc">Upload projects, write posts, or structure courses effortlessly.</p>
-            </div>
-            <div class="step">
-                <div class="step-number">3</div>
-                <h4 class="step-title">Customize</h4>
-                <p class="step-desc">Tweak the visibility and metadata of your portfolio items.</p>
-            </div>
-            <div class="step">
-                <div class="step-number">4</div>
-                <h4 class="step-title">Publish & Share</h4>
-                <p class="step-desc">Share your public link and connect with recruiters or students.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- CTA FOOTER -->
-    <section class="cta-footer">
-        <div class="cta-box">
-            <h2>Ready to stand out?</h2>
-            <p>Join the next generation of creators, developers, and educators.</p>
+    <!-- HERO SECTION -->
+    <section class="hero" id="home">
+        <div class="container">
+            <h1>Build Your Professional Identity</h1>
+            <p>The all-in-one platform for professionals to showcase projects, write insightful blogs, manage educational courses, and display verified certifications.</p>
             <?php if (!$isLoggedIn): ?>
-                <a href="<?php echo frontControllerUrl(['action' => 'signup']); ?>" class="btn-premium btn-glow">Create Free Account</a>
+                <a href="<?php echo frontControllerUrl(['action' => 'signup']); ?>" class="btn btn-primary" style="font-size: 1.1rem; padding: 14px 28px;">Start Building for Free</a>
             <?php else: ?>
-                <a href="<?php echo frontControllerUrl(['action' => 'dashboard']); ?>" class="btn-premium btn-glow">Go to Your Dashboard</a>
+                <a href="<?php echo frontControllerUrl(['action' => 'dashboard']); ?>" class="btn btn-primary" style="font-size: 1.1rem; padding: 14px 28px;">Go to Dashboard</a>
             <?php endif; ?>
         </div>
     </section>
 
-    <!-- FOOTER PARTIAL -->
-    <?php require_once __DIR__ . '/../partials/_footer.php'; ?>
+    <!-- FEATURES SECTION -->
+    <section id="features">
+        <div class="container">
+            <h2 class="section-title">Everything You Need</h2>
+            <p class="section-subtitle">A comprehensive suite of tools designed specifically for creators, developers, and educators to highlight their work.</p>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">💻</div>
+                    <h3 class="feature-title">Project Portfolios</h3>
+                    <p class="feature-desc">Upload detailed case studies of your software, design, or business projects. Include live demonstration links, GitHub repository URLs, and photo galleries to prove your expertise.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">✍️</div>
+                    <h3 class="feature-title">Technical Blogging</h3>
+                    <p class="feature-desc">Share your knowledge with an integrated blog platform. Write tutorials, industry insights, and thought leadership articles to build an audience and establish credibility in your field.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🎓</div>
+                    <h3 class="feature-title">Course Management</h3>
+                    <p class="feature-desc">Go beyond traditional portfolios. Create structured online courses and upload educational lectures (with video and text support) to teach others what you know best.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🏆</div>
+                    <h3 class="feature-title">Certifications & Credentials</h3>
+                    <p class="feature-desc">Digitize your hard-earned achievements. Upload your certificates, badges, and professional licenses with verifiable issuer details and expiration dates.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section class="about-section" id="about">
+        <div class="container">
+            <h2 class="section-title">About Portfolify</h2>
+            <p class="section-subtitle">Why we built this platform</p>
+            
+            <div class="about-content">
+                <p>We created this system because modern professionals need more than just a static PDF resume. In today's digital landscape, you need a dynamic, centralized hub to display the full scope of your abilities.</p>
+                <p>Whether you're a software engineer pushing code to open source, an educator structuring learning modules, or a designer compiling visual case studies, this platform provides the exact infrastructure you need to host your work beautifully and efficiently.</p>
+                <p>No coding required, no complex hosting setups—just a clean, intuitive dashboard that translates your career milestones into a professional online presence.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact">
+        <div class="container">
+            <h2 class="section-title">Get in Touch</h2>
+            <p class="section-subtitle">Have questions about the platform? Reach out to our team.</p>
+            
+            <form class="contact-form">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" class="form-control" placeholder="John Doe" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" class="form-control" placeholder="john@example.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" rows="5" class="form-control" placeholder="How can we help you?" required></textarea>
+                </div>
+                
+                <button type="button" class="btn btn-primary" onclick="alert('Thank you for reaching out. We will get back to you shortly.');">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; <?php echo date('Y'); ?> Professional Portfolio Platform. All rights reserved.</p>
+    </footer>
 </body>
-
 </html>
