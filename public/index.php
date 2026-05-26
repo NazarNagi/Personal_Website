@@ -44,6 +44,187 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $contAuth->logout();
         exit;
     }
+    if ($action === 'store_project') {
+        $contProject = createUserProjectController();
+        $contProject->store($_POST);
+        exit;
+    }
+    if ($action === 'update_project') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contProject = createUserProjectController();
+            $contProject->update($id, $_POST);
+        }
+        exit;
+    }
+    if ($action === 'delete_project') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contProject = createUserProjectController();
+            $contProject->destroy($id);
+        }
+        exit;
+    }
+    
+    if ($action === 'store_certification') {
+        $contCert = createUserCertificationController();
+        $contCert->store($_POST);
+        exit;
+    }
+    if ($action === 'update_certification') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contCert = createUserCertificationController();
+            $contCert->update($id, $_POST);
+        }
+        exit;
+    }
+    if ($action === 'delete_certification') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contCert = createUserCertificationController();
+            $contCert->destroy($id);
+        }
+        exit;
+    }
+
+    // Blog Routing
+    if ($action === 'store_blog') {
+        $contBlog = createUserBlogController();
+        $contBlog->store($_POST);
+        exit;
+    }
+    if ($action === 'update_blog') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contBlog = createUserBlogController();
+            $contBlog->update($id, $_POST);
+        }
+        exit;
+    }
+    if ($action === 'delete_blog') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contBlog = createUserBlogController();
+            $contBlog->destroy($id);
+        }
+        exit;
+    }
+
+    // Post Routing
+    if ($action === 'store_post') {
+        $contPost = createUserPostController();
+        $contPost->store($_POST);
+        exit;
+    }
+    if ($action === 'update_post') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contPost = createUserPostController();
+            $contPost->update($id, $_POST);
+        }
+        exit;
+    }
+    if ($action === 'delete_post') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contPost = createUserPostController();
+            $contPost->destroy($id);
+        }
+        exit;
+    }
+    if ($action === 'publish_post') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contPost = createUserPostController();
+            $contPost->publish($id);
+        }
+        exit;
+    }
+    if ($action === 'unpublish_post') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contPost = createUserPostController();
+            $contPost->unpublish($id);
+        }
+        exit;
+    }
+
+    // Course Routing
+    if ($action === 'store_course') {
+        $contCourse = createUserCourseController();
+        $contCourse->store($_POST);
+        exit;
+    }
+    if ($action === 'update_course') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contCourse = createUserCourseController();
+            $contCourse->update($id, $_POST);
+        }
+        exit;
+    }
+    if ($action === 'delete_course') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contCourse = createUserCourseController();
+            $contCourse->destroy($id);
+        }
+        exit;
+    }
+
+    // Lecture Routing
+    if ($action === 'store_lecture') {
+        $contLecture = createUserLectureController();
+        $contLecture->store($_POST);
+        exit;
+    }
+    if ($action === 'update_lecture') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contLecture = createUserLectureController();
+            $contLecture->update($id, $_POST);
+        }
+        exit;
+    }
+    if ($action === 'delete_lecture') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contLecture = createUserLectureController();
+            $contLecture->destroy($id);
+        }
+        exit;
+    }
+
+    // Media Routing
+    if ($action === 'store_media') {
+        $contMedia = createUserMediaController();
+        $contMedia->store($_FILES);
+        exit;
+    }
+    if ($action === 'delete_media') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contMedia = createUserMediaController();
+            $contMedia->destroy($id);
+        }
+        exit;
+    }
 }
 
 // Check method request type : GET
@@ -60,7 +241,83 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
 
     if ($action === 'dashboard') {
-        $contAuth->showDashboard();
+        $contDashboard = createDashboardController();
+        $contDashboard->index();
+        exit;
+    }
+
+    // Guest routes
+    if ($action === 'projects') {
+        $contUserSite = createUserSiteController();
+        $contUserSite->projectsIndex();
+        exit;
+    }
+    if ($action === 'project_show') {
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contUserSite = createUserSiteController();
+            $contUserSite->projectShow($id);
+        }
+        exit;
+    }
+    if ($action === 'certifications') {
+        $contUserSite = createUserSiteController();
+        $contUserSite->certificationsIndex();
+        exit;
+    }
+    if ($action === 'certification_show') {
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contUserSite = createUserSiteController();
+            $contUserSite->certificationShow($id);
+        }
+        exit;
+    }
+    if ($action === 'blogs') {
+        $contUserSite = createUserSiteController();
+        $contUserSite->blogsIndex();
+        exit;
+    }
+    if ($action === 'blog_show') {
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contUserSite = createUserSiteController();
+            $contUserSite->blogShow($id);
+        }
+        exit;
+    }
+    if ($action === 'post_show') {
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contUserSite = createUserSiteController();
+            $contUserSite->postShow($id);
+        }
+        exit;
+    }
+    if ($action === 'courses') {
+        $contUserSite = createUserSiteController();
+        $contUserSite->coursesIndex();
+        exit;
+    }
+    if ($action === 'course_show') {
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contUserSite = createUserSiteController();
+            $contUserSite->courseShow($id);
+        }
+        exit;
+    }
+    if ($action === 'lecture_show') {
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $contUserSite = createUserSiteController();
+            $contUserSite->lectureShow($id);
+        }
+        exit;
+    }
+    if ($action === 'lectures') {
+        $contUserSite = createUserSiteController();
+        $contUserSite->lecturesIndex();
         exit;
     }
 
@@ -83,6 +340,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'blogpost'      => '../app/Views/user/OwnerView/BlogPost/crud.php',
             'course'        => '../app/Views/user/OwnerView/Course/crud.php',
             'lecture'       => '../app/Views/user/OwnerView/Lecture/crud.php',
+            'media'         => '../app/Views/user/OwnerView/Media/crud.php'
         ];
 
         if (array_key_exists($entity, $allowedEntities)) {
@@ -90,6 +348,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             exit;
         } else {
             echo "Invalid entity specified.";
+            exit;
+        }
+    }
+
+    if ($action === 'edit') {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        if (empty($_SESSION['username'])) {
+            header('Location: index.php?action=login&error=' . urlencode('Please login first.'));
+            exit;
+        }
+        $entity = $_GET['entity'] ?? '';
+        $id = $_GET['id'] ?? null;
+        if (!$id) {
+            echo "Invalid ID specified.";
+            exit;
+        }
+
+        if ($entity === 'project') {
+            $contProject = createUserProjectController();
+            $contProject->edit($id);
+            exit;
+        } elseif ($entity === 'certification') {
+            $contCert = createUserCertificationController();
+            $contCert->edit($id);
+            exit;
+        } elseif ($entity === 'blog') {
+            $contBlog = createUserBlogController();
+            $contBlog->edit($id);
+            exit;
+        } elseif ($entity === 'blogpost') {
+            $contPost = createUserPostController();
+            $contPost->edit($id);
+            exit;
+        } elseif ($entity === 'course') {
+            $contCourse = createUserCourseController();
+            $contCourse->edit($id);
+            exit;
+        } elseif ($entity === 'lecture') {
+            $contLecture = createUserLectureController();
+            $contLecture->edit($id);
+            exit;
+        } else {
+            // Placeholder for other entities
+            echo "Edit for entity '$entity' not implemented yet.";
             exit;
         }
     }

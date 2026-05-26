@@ -96,6 +96,206 @@ function createAuthController(): AuthController
     }
 }
 
+function createUserProjectController()
+{
+    try {
+        $pdo = getDatabaseConnection();
+
+        require_once __DIR__ . '/app/Models/ModelsRepository/ProjectRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/MediaRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/PivotRepository.php';
+        require_once __DIR__ . '/app/Services/UserServices/ProjectServices.php';
+        require_once __DIR__ . '/app/Controllers/user/UserProjectController.php';
+
+        $projectRepository = new ProjectRepository($pdo);
+        $mediaRepository = new MediaRepository($pdo);
+        $pivotRepository = new PivotRepository($pdo);
+        $projectServices = new ProjectServices($projectRepository, $mediaRepository, $pivotRepository);
+        return new UserProjectController($projectServices);
+    } catch (Throwable $e) {
+        throw new RuntimeException('Application bootstrap failed for UserProjectController.', 0, $e);
+    }
+}
+
+function createUserCertificationController()
+{
+    try {
+        $pdo = getDatabaseConnection();
+
+        require_once __DIR__ . '/app/Models/ModelsRepository/CertificationRepository.php';
+        require_once __DIR__ . '/app/Services/UserServices/CertificationService.php';
+        require_once __DIR__ . '/app/Controllers/user/UserCertificationController.php';
+
+        $certificationRepository = new CertificationRepository($pdo);
+        $certificationService = new CertificationService($certificationRepository);
+
+        return new UserCertificationController($certificationService);
+    } catch (Throwable $e) {
+        throw new RuntimeException('Application bootstrap failed for UserCertificationController.', 0, $e);
+    }
+}
+
+function createUserBlogController()
+{
+    try {
+        $pdo = getDatabaseConnection();
+
+        require_once __DIR__ . '/app/Models/ModelsRepository/BlogRepository.php';
+        require_once __DIR__ . '/app/Services/UserServices/BlogService.php';
+        require_once __DIR__ . '/app/Controllers/user/UserBlogController.php';
+
+        $blogRepository = new BlogRepository($pdo);
+        $blogService = new BlogService($blogRepository);
+
+        return new UserBlogController($blogService);
+    } catch (Throwable $e) {
+        throw new RuntimeException('Application bootstrap failed for UserBlogController.', 0, $e);
+    }
+}
+
+function createUserPostController()
+{
+    try {
+        $pdo = getDatabaseConnection();
+
+        require_once __DIR__ . '/app/Models/ModelsRepository/BlogRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/PostRepository.php';
+        require_once __DIR__ . '/app/Services/UserServices/PostService.php';
+        require_once __DIR__ . '/app/Controllers/user/UserPostController.php';
+
+        $blogRepository = new BlogRepository($pdo);
+        $postRepository = new PostRepository($pdo);
+        $postService = new PostService($postRepository, $blogRepository);
+
+        return new UserPostController($postService);
+    } catch (Throwable $e) {
+        throw new RuntimeException('Application bootstrap failed for UserPostController.', 0, $e);
+    }
+}
+
+function createUserCourseController()
+{
+    try {
+        $pdo = getDatabaseConnection();
+
+        require_once __DIR__ . '/app/Models/ModelsRepository/CourseRepository.php';
+        require_once __DIR__ . '/app/Services/UserServices/CourseService.php';
+        require_once __DIR__ . '/app/Controllers/user/UserCourseController.php';
+
+        $courseRepository = new CourseRepository($pdo);
+        $courseService = new CourseService($courseRepository);
+
+        return new UserCourseController($courseService);
+    } catch (Throwable $e) {
+        throw new RuntimeException('Application bootstrap failed for UserCourseController.', 0, $e);
+    }
+}
+
+function createUserLectureController()
+{
+    try {
+        $pdo = getDatabaseConnection();
+
+        require_once __DIR__ . '/app/Models/ModelsRepository/CourseRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/LectureRepository.php';
+        require_once __DIR__ . '/app/Services/UserServices/LectureService.php';
+        require_once __DIR__ . '/app/Controllers/user/UserLectureController.php';
+
+        $courseRepository = new CourseRepository($pdo);
+        $lectureRepository = new LectureRepository($pdo);
+        $lectureService = new LectureService($lectureRepository, $courseRepository);
+
+        return new UserLectureController($lectureService);
+    } catch (Throwable $e) {
+        throw new RuntimeException('Application bootstrap failed for UserLectureController.', 0, $e);
+    }
+}
+
+function createUserMediaController()
+{
+    try {
+        $pdo = getDatabaseConnection();
+
+        require_once __DIR__ . '/app/Models/ModelsRepository/MediaRepository.php';
+        require_once __DIR__ . '/app/Services/UserServices/MediaService.php';
+        require_once __DIR__ . '/app/Controllers/user/MediaController.php';
+
+        $mediaRepository = new MediaRepository($pdo);
+        $mediaService = new MediaService($mediaRepository);
+
+        return new MediaController($mediaService);
+    } catch (Throwable $e) {
+        throw new RuntimeException('Application bootstrap failed for UserMediaController.', 0, $e);
+    }
+}
+
+function createDashboardController()
+{
+    try {
+        $pdo = getDatabaseConnection();
+
+        require_once __DIR__ . '/app/Models/ModelsRepository/ProjectRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/CertificationRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/BlogRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/PostRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/CourseRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/LectureRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/MediaRepository.php';
+        require_once __DIR__ . '/app/Controllers/user/DashboardController.php';
+
+        $projectRepository = new ProjectRepository($pdo);
+        $certificationRepository = new CertificationRepository($pdo);
+        $blogRepository = new BlogRepository($pdo);
+        $postRepository = new PostRepository($pdo);
+        $courseRepository = new CourseRepository($pdo);
+        $lectureRepository = new LectureRepository($pdo);
+        $mediaRepository = new MediaRepository($pdo);
+        
+        return new DashboardController($projectRepository, $certificationRepository, $blogRepository, $postRepository, $courseRepository, $lectureRepository, $mediaRepository);
+    } catch (Throwable $e) {
+        throw new RuntimeException('Application bootstrap failed for DashboardController.', 0, $e);
+    }
+}
+
+function createUserSiteController()
+{
+    try {
+        $pdo = getDatabaseConnection();
+        
+        require_once __DIR__ . '/app/Models/ModelsRepository/UserRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/ProjectRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/CertificationRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/BlogRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/PostRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/CourseRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/LectureRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/MediaRepository.php';
+        require_once __DIR__ . '/app/Controllers/guest/UserSiteController.php';
+
+        $projectRepository = new ProjectRepository($pdo);
+        $certificationRepository = new CertificationRepository($pdo);
+        $blogRepository = new BlogRepository($pdo);
+        $postRepository = new PostRepository($pdo);
+        $courseRepository = new CourseRepository($pdo);
+        $lectureRepository = new LectureRepository($pdo);
+        $userRepository = new UserRepository($pdo);
+        $mediaRepository = new MediaRepository($pdo);
+        
+        return new UserSiteController(
+            $projectRepository, 
+            $certificationRepository, 
+            $blogRepository, 
+            $postRepository, 
+            $courseRepository, 
+            $lectureRepository, 
+            $userRepository,
+            $mediaRepository
+        );
+    } catch (Throwable $e) {
+        throw new RuntimeException('Application bootstrap failed for UserSiteController.', 0, $e);
+    }
+}
+
 function getDatabaseConnection(): PDO
 {
     $dbConfig = new dbConfig();

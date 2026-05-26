@@ -121,7 +121,6 @@ class PostRepository
     {
         $sql = 'SELECT * FROM post 
                 WHERE blog_id = :blog_id 
-                AND post_status = 1 
                 AND deleted_at IS NULL 
                 ORDER BY created_at DESC
                 LIMIT :limit OFFSET :offset';

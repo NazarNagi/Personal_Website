@@ -41,7 +41,6 @@ class CertificationRepository
     {
         $sql = 'SELECT * FROM certification 
                 WHERE user_id = :user_id 
-                AND certification_status = 1 
                 AND deleted_at IS NULL 
                 ORDER BY issue_date DESC';
         $stmt = $this->pdo->prepare($sql);

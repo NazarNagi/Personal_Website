@@ -1,0 +1,11 @@
+{
+    "require": {
+        "php": ">=7.4",
+        "swiftmailer/swiftmailer": "^6.3",
+        "ext-pdo": "*",
+        "ext-json": "*",
+        "ext-session": "*",
+        "ext-ctype": "*",
+        "ext-mbstring": "*"
+    }
+}

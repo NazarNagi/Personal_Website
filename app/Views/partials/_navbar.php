@@ -115,11 +115,11 @@ $isOwnPortfolio = $isLoggedIn && $_SESSION['username'] === explode('/', $_GET['u
     <div class="nav-left">
         <div class="logo">Logo</div>
         <ul class="nav-menu">
-            <li><a href="#projects">Projects</a></li>
-            <li><a href="#blog">Blog</a></li>
-            <li><a href="#courses">Courses</a></li>
-            <li><a href="#certs">Certs</a></li>
-            <li><a href="#about">About</a></li>
+            <li><a href="<?php echo frontControllerUrl(['action' => 'projects']); ?>">Projects</a></li>
+            <li><a href="<?php echo frontControllerUrl(['action' => 'blogs']); ?>">Blog</a></li>
+            <li><a href="<?php echo frontControllerUrl(['action' => 'courses']); ?>">Courses</a></li>
+            <li><a href="<?php echo frontControllerUrl(['action' => 'certifications']); ?>">Certs</a></li>
+            <li><a href="<?php echo frontControllerUrl(); ?>#about">About</a></li>
         </ul>
     </div>
     <div class="nav-right">

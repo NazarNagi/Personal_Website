@@ -103,16 +103,17 @@ class LectureRepository
 
     public function createLecture(Lecture $lecture)
     {
-        $sql = 'INSERT INTO lecture (course_id, title, content, order_index)
-                VALUES (:course_id, :title, :content, :order_index)';
+        $sql = 'INSERT INTO lecture (course_id, title, content, order_index, lecture_status)
+                VALUES (:course_id, :title, :content, :order_index, :lecture_status)';
 
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
-            ':course_id'   => $lecture->getCourseId(),
-            ':title'       => $lecture->getTitle(),
-            ':content'     => $lecture->getContent(),
-            ':order_index' => $lecture->getOrderIndex()
+            ':course_id'      => $lecture->getCourseId(),
+            ':title'          => $lecture->getTitle(),
+            ':content'        => $lecture->getContent(),
+            ':order_index'    => $lecture->getOrderIndex(),
+            ':lecture_status' => $lecture->getLectureStatus()
         ]);
 
         return $success;
@@ -121,8 +122,10 @@ class LectureRepository
     public function updateLecture($id, Lecture $lecture)
     {
         $sql = 'UPDATE lecture
-                SET title = :title, 
+                SET course_id = :course_id,
+                    title = :title, 
                     content = :content, 
+                    order_index = :order_index,
                     lecture_status = :status
                 WHERE lecture_id = :lecture_id 
                 AND deleted_at IS NULL 
@@ -131,10 +134,12 @@ class LectureRepository
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
-            ':lecture_id' => $id,
-            ':title'      => $lecture->getTitle(),
-            ':content'    => $lecture->getContent(),
-            ':status'     => $lecture->getLectureStatus()
+            ':lecture_id'  => $id,
+            ':course_id'   => $lecture->getCourseId(),
+            ':title'       => $lecture->getTitle(),
+            ':content'     => $lecture->getContent(),
+            ':order_index' => $lecture->getOrderIndex(),
+            ':status'      => $lecture->getLectureStatus()
         ]);
 
         return $success;

@@ -37,7 +37,6 @@ class BlogRepository
     {
         $sql = 'SELECT * FROM blog 
                 WHERE user_id = :user_id 
-                AND blog_status = 1 
                 AND deleted_at IS NULL 
                 ORDER BY created_at DESC';
         $stmt = $this->pdo->prepare($sql);
