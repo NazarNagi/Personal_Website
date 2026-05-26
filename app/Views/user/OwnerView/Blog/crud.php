@@ -4,60 +4,67 @@ $actionUrl = $isEdit ? "index.php?action=update_blog&id=" . $blog->getBlogId() :
 $title = $isEdit ? "Edit Blog Feed" : "Create New Blog Feed";
 $btnText = $isEdit ? "Update Blog Feed" : "Save Blog Feed";
 
-function escBlog($val) { return htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8'); }
+function escBlog($val)
+{
+    return htmlspecialchars((string) $val, ENT_QUOTES, 'UTF-8');
+}
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title><?= $title ?></title>
-    <link rel="stylesheet" href="assets/admin.css">
-</head>
-<body style="background: #f4f7f6; padding: 40px 20px;">
-<div class="crud-container">
+<div class="blog-form-container" style="max-width: 800px; margin: 0 auto; padding: 20px; font-family: sans-serif;">
     <h2><?= $title ?></h2>
-    <p class="form-help">Use this to create a new blog category/feed. Later, you can assign individual Blog Posts to this feed.</p>
-    
-    <form action="<?= $actionUrl ?>" method="POST" enctype="multipart/form-data" class="crud-form">
+    <p style="color: #666; font-size: 0.9em; margin-bottom: 20px;">Use this to create a new blog category/feed. Later,
+        you can assign individual Blog Posts to this feed.</p>
+    <form action="<?= $actionUrl ?>" method="POST" enctype="multipart/form-data"
+        style="display: flex; flex-direction: column; gap: 15px;">
 
         <!-- Blog Basics -->
-        <fieldset class="crud-fieldset">
-            <legend>Blog feed Details</legend>
+        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
+            <legend style="font-weight: bold;">Blog feed Details</legend>
 
-            <div class="form-group">
-                <label for="title" class="form-label">Blog Title *</label>
-                <input type="text" id="title" name="title" value="<?= $isEdit ? escBlog($blog->getTitle()) : '' ?>" required class="form-control" placeholder="e.g. Tech Updates, Personal Diary">
+            <div style="margin-bottom: 10px;">
+                <label for="title" style="display: block; margin-bottom: 5px;">Blog Title *</label>
+                <input type="text" id="title" name="title" value="<?= $isEdit ? escBlog($blog->getTitle()) : '' ?>"
+                    required style="width: 100%; padding: 8px; box-sizing: border-box;"
+                    placeholder="e.g. Tech Updates, Personal Diary">
             </div>
 
-            <div class="form-group">
-                <label for="description" class="form-label">Description</label>
-                <textarea id="description" name="description" class="form-control" placeholder="What is this blog feed about?"><?= $isEdit ? escBlog($blog->getDescription()) : '' ?></textarea>
+            <div style="margin-bottom: 10px;">
+                <label for="description" style="display: block; margin-bottom: 5px;">Description</label>
+                <textarea id="description" name="description" rows="4"
+                    style="width: 100%; padding: 8px; box-sizing: border-box;"
+                    placeholder="What is this blog feed about?"><?= $isEdit ? escBlog($blog->getDescription()) : '' ?></textarea>
             </div>
 
-            <div class="form-group">
-                <label for="blog_status" class="form-label">Visibility Status</label>
-                <select id="blog_status" name="blog_status" class="form-control">
-                    <option value="1" <?= $isEdit && $blog->getBlogStatus() == 1 ? 'selected' : '' ?>>Active / Visible</option>
-                    <option value="0" <?= $isEdit && $blog->getBlogStatus() == 0 ? 'selected' : '' ?>>Draft / Hidden</option>
+            <div style="margin-bottom: 10px;">
+                <label for="blog_status" style="display: block; margin-bottom: 5px;">Visibility Status</label>
+                <select id="blog_status" name="blog_status" style="width: 100%; padding: 8px; box-sizing: border-box;">
+                    <option value="1" <?= $isEdit && $blog->getBlogStatus() == 1 ? 'selected' : '' ?>>Active / Visible
+                    </option>
+                    <option value="0" <?= $isEdit && $blog->getBlogStatus() == 0 ? 'selected' : '' ?>>Draft / Hidden
+                    </option>
                 </select>
             </div>
         </fieldset>
 
-        <!-- Media Uploads via polymorphic entity_media -->
-        <fieldset class="crud-fieldset">
-            <legend>Media Settings</legend>
-            <div class="form-group">
-                <label for="blog_cover" class="form-label">Blog Cover / Banner Image</label>
-                <span class="form-help">Optional banner image for the blog. Handled dynamically via `entity_media` using role: 'blog_cover'.</span>
+        <!-- Media Uploads (Approach 1) via polymorphic entity_media -->
+        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
+            <legend style="font-weight: bold;">Media Settings</legend>
+            <div style="margin-bottom: 15px;">
+                <label for="blog_cover" style="display: block; margin-bottom: 5px; font-weight: bold;">Blog Cover /
+                    Banner Image</label>
+                <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">Optional banner image for
+                    the blog. Handled dynamically via `entity_media` using role: 'blog_cover'.</p>
                 <input type="file" id="blog_cover" name="blog_cover" accept="image/*">
             </div>
         </fieldset>
 
-        <div class="form-actions">
-            <a href="index.php?action=dashboard&page=blogs" class="btn btn-secondary">Cancel / Go Back</a>
-            <button type="submit" class="btn btn-primary"><?= $btnText ?></button>
+        <div style="display: flex; gap: 15px; margin-top: 10px;">
+            <a href="index.php?action=dashboard&page=blogs"
+                style="padding: 12px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; font-size: 16px; text-align: center;">Cancel
+                / Go Back</a>
+            <button type="submit"
+                style="padding: 12px 20px; background-color: #007BFF; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; flex: 1;">
+                <?= $btnText ?>
+            </button>
         </div>
     </form>
 </div>
-</body>
-</html>
