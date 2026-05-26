@@ -1,0 +1,59 @@
+# =============================================================================
+# PHP Personal Portfolio Website — .gitignore
+# =============================================================================
+
+# ----- Environment & Secrets ------------------------------------------------
+.env
+.env.local
+.env.*.local
+config/database.local.php
+
+# ----- Dependencies ---------------------------------------------------------
+/vendor/
+composer.lock
+
+# ----- Uploaded User Media --------------------------------------------------
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# ----- PHP Runtime & Logs ---------------------------------------------------
+*.log
+error_log
+*.cache
+
+# ----- OS-generated Files ---------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ----- IDE / Editor Directories ---------------------------------------------
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+nbproject/
+.project
+.settings/
+
+# ----- Temp & Scratch Files -------------------------------------------------
+*.tmp
+*.bak
+*.swp
+*~
+test_*.php
+scratch/
+
+# ----- Build Artifacts (if any) ---------------------------------------------
+/dist/
+/build/
+/node_modules/
+
+# ----- Misc Project Files ---------------------------------------------------
+Untitled-*.yaml
+Untitled-*.json
+site_map.html
