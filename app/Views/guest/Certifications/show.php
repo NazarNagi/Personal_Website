@@ -7,47 +7,54 @@ $title = $certification->getName() . " | Certification";
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($title); ?></title>
+    <link rel="stylesheet" href="<?= assetUrl('assets/portfolio-theme.css') ?>">
 </head>
 <body>
     <?php require_once __DIR__ . '/../../partials/_navbar.php'; ?>
 
-    <main class="container--reading">
+    <main class="container-reading">
         <a href="<?php echo frontControllerUrl(['action' => 'certifications']); ?>" class="back-link">&larr; Back to Certifications</a>
         
-        <div class="cert-card--detail">
-            <div class="cert-icon cert-icon--large">🏆</div>
-            <h1 class="cert-title--hero"><?php echo htmlspecialchars($certification->getName()); ?></h1>
-            <div class="cert-org--hero"><?php echo htmlspecialchars($certification->getIssuingOrganization()); ?></div>
+        <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 3rem 2rem; text-align: center; margin-bottom: 4rem; box-shadow: var(--shadow-sm);">
+            <div style="font-size: 4rem; margin-bottom: 1.5rem;">🏆</div>
+            <h1 style="font-size: 2rem; font-weight: 700; color: var(--color-text-main); margin-bottom: 0.5rem;"><?php echo htmlspecialchars($certification->getName()); ?></h1>
+            <div style="font-size: 1.1rem; color: var(--color-primary); font-weight: 500; margin-bottom: 2.5rem;"><?php echo htmlspecialchars($certification->getIssuingOrganization()); ?></div>
             
-            <div class="cert-details-grid">
-                <div class="detail-item">
-                    <span class="detail-label">Issue Date</span>
-                    <span class="detail-value">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; text-align: left; margin-bottom: 3rem; background: var(--color-bg); padding: 2rem; border-radius: var(--radius-md);">
+                <div>
+                    <div style="color: var(--color-text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Issue Date</div>
+                    <div style="font-weight: 500; color: var(--color-text-main);">
                         <?php echo $certification->getIssueDate() ? htmlspecialchars(date('F j, Y', strtotime($certification->getIssueDate()))) : 'N/A'; ?>
-                    </span>
+                    </div>
                 </div>
-                <div class="detail-item">
-                    <span class="detail-label">Expiration Date</span>
-                    <span class="detail-value">
+                <div>
+                    <div style="color: var(--color-text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Expiration Date</div>
+                    <div style="font-weight: 500; color: var(--color-text-main);">
                         <?php echo $certification->getExpirationDate() ? htmlspecialchars(date('F j, Y', strtotime($certification->getExpirationDate()))) : 'Does not expire'; ?>
-                    </span>
+                    </div>
                 </div>
-                <div class="detail-item">
-                    <span class="detail-label">Credential ID</span>
-                    <span class="detail-value">
+                <div>
+                    <div style="color: var(--color-text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Credential ID</div>
+                    <div style="font-weight: 500; color: var(--color-text-main); word-break: break-all;">
                         <?php echo $certification->getCredentialId() ? htmlspecialchars($certification->getCredentialId()) : 'N/A'; ?>
-                    </span>
+                    </div>
                 </div>
-                <div class="detail-item">
-                    <span class="detail-label">Status</span>
-                    <span class="detail-value">
-                        <?php echo $certification->getCertificationStatus() == 1 ? 'Active' : 'Inactive'; ?>
-                    </span>
+                <div>
+                    <div style="color: var(--color-text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Status</div>
+                    <div style="font-weight: 500; color: var(--color-text-main);">
+                        <?php echo $certification->getCertificationStatus() == 1 ? '<span style="color: #10b981;">Active</span>' : '<span style="color: #ef4444;">Inactive</span>'; ?>
+                    </div>
                 </div>
             </div>
 
             <?php if ($certification->getCertUrl()): ?>
-                <a href="<?php echo htmlspecialchars($certification->getCertUrl()); ?>" target="_blank" class="btn btn-primary">Verify Credential Online</a>
+                <a href="<?php echo htmlspecialchars($certification->getCertUrl()); ?>" target="_blank" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1.25rem; height: 1.25rem; margin-right: 0.5rem;">
+                        <path fill-rule="evenodd" d="M4.25 5.5a.75.75 0 00-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 00.75-.75v-4a.75.75 0 011.5 0v4A2.25 2.25 0 0112.75 17h-8.5A2.25 2.25 0 012 14.75v-8.5A2.25 2.25 0 014.25 4h5a.75.75 0 010 1.5h-5z" clip-rule="evenodd" />
+                        <path fill-rule="evenodd" d="M6.194 12.753a.75.75 0 001.06.053L16.5 4.44v2.81a.75.75 0 001.5 0v-4.5a.75.75 0 00-.75-.75h-4.5a.75.75 0 000 1.5h2.553l-9.056 8.194a.75.75 0 00-.053 1.06z" clip-rule="evenodd" />
+                    </svg>
+                    Verify Credential Online
+                </a>
             <?php endif; ?>
         </div>
     </main>

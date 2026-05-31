@@ -82,11 +82,6 @@ class User
         $this->user_id = $user_id;
     }
 
-    public function setUsername($username)
-    {
-        $this->username = $username;
-    }
-
     public function setEmail($email)
     {
         $this->email = $email;

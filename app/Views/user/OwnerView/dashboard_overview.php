@@ -1,0 +1,173 @@
+<?php
+// Calculate Stats
+$totalProjects = count($projects);
+$activeProjects = 0;
+$draftProjects = [];
+foreach ($projects as $proj) {
+    if ($proj->getProjectStatus()) {
+        $activeProjects++;
+    } else {
+        $draftProjects[] = $proj;
+    }
+}
+
+$totalCourses = count($courses);
+
+$totalPosts = 0;
+$publishedPosts = 0;
+foreach ($posts as $blogPosts) {
+    $totalPosts += count($blogPosts);
+    foreach ($blogPosts as $post) {
+        if ($post->getPublishState() === 'published') {
+            $publishedPosts++;
+        }
+    }
+}
+
+$unreadMessages = 0;
+$recentMessages = [];
+foreach ($messages as $msg) {
+    if (!$msg->isRead()) {
+        $unreadMessages++;
+    }
+    if (count($recentMessages) < 3) {
+        $recentMessages[] = $msg;
+    }
+}
+
+$portfolioUrl = frontControllerUrl(['url' => $_SESSION['username']]);
+?>
+
+<div style="display: flex; flex-direction: column; gap: 2rem;">
+    <!-- Welcome Row -->
+    <div style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 style="margin: 0 0 0.5rem 0; font-size: 1.5rem;">Welcome back, <?php echo htmlspecialchars($_SESSION['username']); ?>! 👋</h2>
+            <p style="margin: 0; color: #64748b;">Here is what's happening with your portfolio today.</p>
+        </div>
+        <div style="background: #f8fafc; padding: 1rem 1.5rem; border-radius: 6px; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 1rem;">
+            <div>
+                <div style="font-size: 0.8rem; text-transform: uppercase; color: #64748b; font-weight: 600; margin-bottom: 0.25rem;">Your Live Portfolio</div>
+                <a href="<?= htmlspecialchars($portfolioUrl) ?>" target="_blank" style="color: #3b82f6; text-decoration: none; font-weight: 500; font-family: monospace;"><?= htmlspecialchars($portfolioUrl) ?></a>
+            </div>
+            <a href="<?= htmlspecialchars($portfolioUrl) ?>" target="_blank" class="btn btn-primary" style="padding: 0.5rem 1rem;">View Live</a>
+        </div>
+    </div>
+
+    <!-- Metrics Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+        <!-- Projects Card -->
+        <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #3b82f6;">
+            <div style="color: #64748b; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; margin-bottom: 0.5rem;">Total Projects</div>
+            <div style="font-size: 2.5rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;"><?= $totalProjects ?></div>
+            <div style="font-size: 0.85rem; color: #64748b;">
+                <span style="color: #10b981; font-weight: 600;"><?= $activeProjects ?> Active</span> &bull; <?= $totalProjects - $activeProjects ?> Drafts
+            </div>
+        </div>
+
+        <!-- Blog Posts Card -->
+        <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #8b5cf6;">
+            <div style="color: #64748b; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; margin-bottom: 0.5rem;">Blog Posts</div>
+            <div style="font-size: 2.5rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;"><?= $totalPosts ?></div>
+            <div style="font-size: 0.85rem; color: #64748b;">
+                <span style="color: #10b981; font-weight: 600;"><?= $publishedPosts ?> Published</span> &bull; <?= $totalPosts - $publishedPosts ?> Drafts
+            </div>
+        </div>
+
+        <!-- Courses Card -->
+        <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #f59e0b;">
+            <div style="color: #64748b; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; margin-bottom: 0.5rem;">Courses</div>
+            <div style="font-size: 2.5rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;"><?= $totalCourses ?></div>
+            <div style="font-size: 0.85rem; color: #64748b;">
+                Active curriculum modules
+            </div>
+        </div>
+
+        <!-- Messages Card -->
+        <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid <?= $unreadMessages > 0 ? '#ef4444' : '#10b981' ?>;">
+            <div style="color: #64748b; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; margin-bottom: 0.5rem;">Unread Messages</div>
+            <div style="font-size: 2.5rem; font-weight: 700; color: <?= $unreadMessages > 0 ? '#ef4444' : '#0f172a' ?>; margin-bottom: 0.5rem;"><?= $unreadMessages ?></div>
+            <div style="font-size: 0.85rem; color: #64748b;">
+                <?= count($messages) ?> total messages received
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Row: Quick Actions & Recent Activity -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem;">
+        
+        <!-- Quick Actions -->
+        <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            <h3 style="margin: 0 0 1.5rem 0; font-size: 1.1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem;">Quick Actions</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <a href="index.php?action=create&entity=project" style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1.5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-decoration: none; color: #0f172a; font-weight: 500; transition: all 0.2s;" onmouseover="this.style.background='#eff6ff'; this.style.borderColor='#bfdbfe';" onmouseout="this.style.background='#f8fafc'; this.style.borderColor='#e2e8f0';">
+                    <span style="font-size: 1.5rem;">📁</span>
+                    New Project
+                </a>
+                <a href="index.php?action=create&entity=blogpost" style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1.5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-decoration: none; color: #0f172a; font-weight: 500; transition: all 0.2s;" onmouseover="this.style.background='#eff6ff'; this.style.borderColor='#bfdbfe';" onmouseout="this.style.background='#f8fafc'; this.style.borderColor='#e2e8f0';">
+                    <span style="font-size: 1.5rem;">✍️</span>
+                    Write Post
+                </a>
+                <a href="index.php?action=create&entity=media" style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1.5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-decoration: none; color: #0f172a; font-weight: 500; transition: all 0.2s;" onmouseover="this.style.background='#eff6ff'; this.style.borderColor='#bfdbfe';" onmouseout="this.style.background='#f8fafc'; this.style.borderColor='#e2e8f0';">
+                    <span style="font-size: 1.5rem;">🖼️</span>
+                    Upload Media
+                </a>
+                <a href="index.php?action=dashboard&page=profile" style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1.5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-decoration: none; color: #0f172a; font-weight: 500; transition: all 0.2s;" onmouseover="this.style.background='#eff6ff'; this.style.borderColor='#bfdbfe';" onmouseout="this.style.background='#f8fafc'; this.style.borderColor='#e2e8f0';">
+                    <span style="font-size: 1.5rem;">⚙️</span>
+                    Edit Profile
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Activity / Attention Needed -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            
+            <!-- Inbox Snapshot -->
+            <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem; margin-bottom: 1rem;">
+                    <h3 style="margin: 0; font-size: 1.1rem;">Recent Messages</h3>
+                    <a href="index.php?action=dashboard&page=messages" style="color: #3b82f6; text-decoration: none; font-size: 0.9rem;">View All</a>
+                </div>
+                
+                <?php if (empty($recentMessages)): ?>
+                    <div style="text-align: center; color: #64748b; padding: 1rem 0;">Inbox is empty.</div>
+                <?php else: ?>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <?php foreach ($recentMessages as $msg): ?>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 0.75rem; background: <?= !$msg->isRead() ? '#eff6ff' : '#f8fafc' ?>; border-radius: 6px; border: 1px solid <?= !$msg->isRead() ? '#bfdbfe' : '#e2e8f0' ?>;">
+                                <div>
+                                    <div style="font-weight: <?= !$msg->isRead() ? '700' : '500' ?>; color: #0f172a; margin-bottom: 0.25rem;"><?= htmlspecialchars($msg->getSenderName()) ?></div>
+                                    <div style="font-size: 0.85rem; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px;">
+                                        <?= htmlspecialchars($msg->getSubject() ?: 'No Subject') ?>
+                                    </div>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #94a3b8; white-space: nowrap;">
+                                    <?= htmlspecialchars(date('M j', strtotime($msg->getCreatedAt()))) ?>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Drafts Reminder -->
+            <?php if (!empty($draftProjects)): ?>
+            <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #f59e0b;">
+                <h3 style="margin: 0 0 1rem 0; font-size: 1.1rem; color: #b45309;">Drafts Needing Attention</h3>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <?php foreach (array_slice($draftProjects, 0, 2) as $draft): ?>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 0.95rem; color: #475569;"><?= htmlspecialchars($draft->getName()) ?></span>
+                            <a href="index.php?action=edit&entity=project&id=<?= $draft->getProjectId() ?>" style="font-size: 0.85rem; color: #3b82f6; text-decoration: none;">Continue Editing</a>
+                        </div>
+                    <?php endforeach; ?>
+                    <?php if (count($draftProjects) > 2): ?>
+                        <div style="font-size: 0.85rem; color: #94a3b8; margin-top: 0.5rem;">+ <?= count($draftProjects) - 2 ?> more drafted projects...</div>
+                    <?php endif; ?>
+                </div>
+            </div>
+            <?php endif; ?>
+
+        </div>
+    </div>
+</div>

@@ -9,161 +9,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($title) ?> - Admin</title>
-    <style>
-        body {
-            display: flex;
-            min-height: 100vh;
-            margin: 0;
-            font-family: sans-serif;
-            background: #f4f7f6;
-        }
-
-        aside {
-            width: 250px;
-            background: #2c3e50;
-            color: white;
-            display: flex;
-            flex-direction: column;
-        }
-
-        aside .logo {
-            padding: 20px;
-            font-size: 1.5em;
-            font-weight: bold;
-            border-bottom: 1px solid #1a252f;
-            background: #1a252f;
-        }
-
-        aside a {
-            color: #ecf0f1;
-            text-decoration: none;
-            padding: 15px 20px;
-            border-bottom: 1px solid #34495e;
-            transition: background 0.2s;
-        }
-
-        aside a:hover,
-        aside a.active {
-            background: #007BFF;
-            color: white;
-        }
-
-        main {
-            flex: 1;
-            padding: 30px;
-            overflow-y: auto;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            border-bottom: 2px solid #ddd;
-            padding-bottom: 15px;
-        }
-
-        .header h1 {
-            margin: 0;
-            color: #333;
-        }
-
-        .top-nav a {
-            padding: 8px 15px;
-            background: #e2e6ea;
-            color: #333;
-            text-decoration: none;
-            border-radius: 4px;
-            margin-left: 10px;
-        }
-
-        .top-nav a.logout {
-            background: #dc3545;
-            color: white;
-        }
-
-        .btn {
-            padding: 10px 20px;
-            text-decoration: none;
-            border-radius: 5px;
-            font-weight: bold;
-            cursor: pointer;
-            display: inline-block;
-            border: none;
-        }
-
-        .btn-primary {
-            background: #007BFF;
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: #0056b3;
-        }
-
-        .btn-sm {
-            padding: 6px 12px;
-            font-size: 0.85em;
-        }
-
-        .btn-edit {
-            background: #ffc107;
-            color: #333;
-        }
-
-        .btn-view {
-            background: #17a2b8;
-            color: white;
-        }
-
-        .btn-delete {
-            background: #dc3545;
-            color: white;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        th,
-        td {
-            padding: 15px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-
-        th {
-            background: #f8f9fa;
-            color: #555;
-            font-weight: bold;
-        }
-
-        tr:hover {
-            background: #f1f1f1;
-        }
-
-        .status {
-            padding: 5px 10px;
-            border-radius: 12px;
-            font-size: 0.85em;
-            font-weight: bold;
-        }
-
-        .status-active {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .status-draft {
-            background: #fff3cd;
-            color: #856404;
-        }
-    </style>
+    <link rel="stylesheet" href="<?= htmlspecialchars('/PHP/Personal_Website/public/assets/admin.css') ?>">
 </head>
 
 <body>
@@ -173,6 +19,7 @@
         <div class="logo">Admin Panel</div>
         <a href="?action=dashboard&page=dashboard" class="<?= $page === 'dashboard' ? 'active' : '' ?>">Dashboard
             Overview</a>
+        <a href="?action=dashboard&page=profile" class="<?= $page === 'profile' ? 'active' : '' ?>">Profile Settings</a>
         <a href="?action=dashboard&page=projects" class="<?= $page === 'projects' ? 'active' : '' ?>">Projects</a>
         <a href="?action=dashboard&page=certifications"
             class="<?= $page === 'certifications' ? 'active' : '' ?>">Certifications</a>
@@ -180,6 +27,7 @@
         <a href="?action=dashboard&page=courses" class="<?= $page === 'courses' ? 'active' : '' ?>">Courses &
             Lectures</a>
         <a href="?action=dashboard&page=media" class="<?= $page === 'media' ? 'active' : '' ?>">Media Library</a>
+        <a href="?action=dashboard&page=messages" class="<?= $page === 'messages' ? 'active' : '' ?>">Contact Messages</a>
     </aside>
 
     <!-- Main Content Area -->
@@ -188,7 +36,7 @@
             <!-- Dynamic Title based on the active tab -->
             <h1><?= htmlspecialchars($title) ?></h1>
             <div class="top-nav">
-                <a href="index.php" target="_blank">View Live Site</a>
+                <a href="index.php?url=<?= urlencode($_SESSION['username'] ?? '') ?>" target="_blank">View Live Site</a>
                 <form action="index.php?action=logout" method="POST" style="display:inline-block; margin: 0;">
                     <button type="submit" class="logout"
                         style="border:none; cursor:pointer; font-size:16px;">Logout</button>
@@ -211,11 +59,109 @@
         <?php endif; ?>
 
         <?php if ($page === 'dashboard'): ?>
-            <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-                <h2>Welcome
-                    <?php echo $_SESSION['username']; ?>
-                </h2>
-                <p>Use the sidebar menu to navigate through your content and manage your database records.</p>
+            <?php require_once __DIR__ . '/dashboard_overview.php'; ?>
+
+        <?php elseif ($page === 'profile'): ?>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                <!-- Profile Summary -->
+                <div
+                    style="flex: 1; min-width: 250px; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-align: center;">
+                    <div
+                        style="width: 100px; height: 100px; background: #007BFF; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5em; font-weight: bold; margin: 0 auto 20px;">
+                        <?= strtoupper(substr($_SESSION['username'] ?? 'U', 0, 1)) ?>
+                    </div>
+                    <h2 style="margin: 0 0 10px 0;"><?= htmlspecialchars($_SESSION['username'] ?? 'Admin') ?></h2>
+                    <p style="color: #6c757d; margin: 0 0 20px 0;">System Administrator</p>
+                    <span class="status status-active" style="padding: 8px 15px;">Account Active</span>
+                </div>
+
+                <!-- Update Forms -->
+                <div style="flex: 2; min-width: 400px; display: flex; flex-direction: column; gap: 20px;">
+                    <!-- Portfolio Profile Info -->
+                    <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        <h3 style="margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px;">
+                            Portfolio Profile Settings</h3>
+                        <form action="index.php?action=store_profile" method="POST">
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Professional Title</label>
+                                <input type="text" name="title" value="<?= $profile ? htmlspecialchars($profile->getTitle() ?? '') : '' ?>"
+                                    placeholder="e.g. Senior Web Developer"
+                                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;" required>
+                            </div>
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">About Me</label>
+                                <textarea name="about_info" rows="4"
+                                    placeholder="Tell visitors about yourself..."
+                                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;" required><?= $profile ? htmlspecialchars($profile->getAboutInfo() ?? '') : '' ?></textarea>
+                            </div>
+                            <div style="margin-bottom: 25px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Public Contact Email</label>
+                                <input type="email" name="contact_email" value="<?= $profile ? htmlspecialchars($profile->getContactEmail() ?? '') : '' ?>"
+                                    placeholder="e.g. hello@example.com"
+                                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Profile Info</button>
+                        </form>
+                    </div>
+
+                    <!-- Update Account Info -->
+                    <div
+                        style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        <h3
+                            style="margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px;">
+                            Account Settings</h3>
+                        <form action="index.php?action=update_email" method="POST">
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Username
+                                </label>
+                                <input type="text" name="username" value="<?= htmlspecialchars($_SESSION['username']) ?>"
+                                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; background-color: #e9ecef; color: #6c757d; cursor: not-allowed;"
+                                    readonly>
+                            </div>
+                            <div style="margin-bottom: 25px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Email
+                                    Address</label>
+                                <input type="email" name="email" value="<?= htmlspecialchars($_SESSION['email'] ?? '') ?>"
+                                    placeholder="Enter your email address"
+                                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;"
+                                    required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </form>
+                    </div>
+
+                    <!-- Change Password -->
+                    <div
+                        style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        <h3
+                            style="margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px;">
+                            Update Password</h3>
+                        <form action="index.php?action=update_password" method="POST">
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Current
+                                    Password</label>
+                                <input type="password" name="current_password"
+                                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;"
+                                    required>
+                            </div>
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">New
+                                    Password</label>
+                                <input type="password" name="new_password"
+                                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;"
+                                    required>
+                            </div>
+                            <div style="margin-bottom: 25px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Confirm
+                                    New Password</label>
+                                <input type="password" name="confirm_password"
+                                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;"
+                                    required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Update Password</button>
+                        </form>
+                    </div>
+                </div>
             </div>
 
         <?php elseif ($page === 'projects'): ?>
@@ -573,6 +519,61 @@
                                             onsubmit="return confirm('Are you sure you want to delete this media file?');">
                                             <button type="submit" class="btn btn-sm btn-delete"
                                                 style="border: none; cursor: pointer;">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+
+        <?php elseif ($page === 'messages'): ?>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <p>Showing all database records for: <strong>Contact Messages</strong></p>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Sender</th>
+                        <th>Subject</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($messages)): ?>
+                        <tr>
+                            <td colspan="6" style="text-align: center;">No contact messages found.</td>
+                        </tr>
+                    <?php else: ?>
+                        <?php foreach ($messages as $msg): ?>
+                            <tr style="<?= !$msg->isRead() ? 'font-weight: bold; background: #f0f8ff;' : '' ?>">
+                                <td style="white-space: nowrap;"><?= htmlspecialchars(date('M j, Y g:i A', strtotime($msg->getCreatedAt()))) ?></td>
+                                <td>
+                                    <?= htmlspecialchars($msg->getSenderName()) ?><br>
+                                    <small style="color: #6c757d; font-weight: normal;"><?= htmlspecialchars($msg->getSenderEmail()) ?></small>
+                                </td>
+                                <td><?= htmlspecialchars($msg->getSubject() ?: 'No Subject') ?></td>
+                                <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<?= htmlspecialchars($msg->getMessage()) ?>">
+                                    <?= htmlspecialchars($msg->getMessage()) ?>
+                                </td>
+                                <td>
+                                    <span class="status <?= $msg->isRead() ? 'status-active' : 'status-draft' ?>">
+                                        <?= $msg->isRead() ? 'Read' : 'Unread' ?>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 5px;">
+                                        <?php if (!$msg->isRead()): ?>
+                                            <form action="index.php?action=mark_read_message&id=<?= $msg->getId() ?>" method="POST" style="margin: 0;">
+                                                <button type="submit" class="btn btn-sm btn-view" style="border: none; cursor: pointer;">Mark Read</button>
+                                            </form>
+                                        <?php endif; ?>
+                                        <form action="index.php?action=delete_message&id=<?= $msg->getId() ?>" method="POST" style="margin: 0;" onsubmit="return confirm('Are you sure you want to delete this message?');">
+                                            <button type="submit" class="btn btn-sm btn-delete" style="border: none; cursor: pointer;">Delete</button>
                                         </form>
                                     </div>
                                 </td>

@@ -34,18 +34,20 @@ class ProjectRepository
         return $this->mapRowToProject($result);
     }
 
-    public function findAllActive($limit, $offset)
+    public function findAllActive($limit, $offset, $ownerId)
     {
         $sql = 'SELECT * FROM project 
                 WHERE deleted_at IS NULL 
+                AND user_id = :user_id
                 AND project_status = 1 
                 ORDER BY project_id DESC
                 LIMIT :limited OFFSET :offset';
         $stmt = $this->pdo->prepare($sql);
 
         // Bind LIMIT and OFFSET as integers to prevent SQL syntax errors
-        $stmt->bindValue(':limited', (int)$limit, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+        $stmt->bindValue(':limited', (int) $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', (int) $offset, PDO::PARAM_INT);
+        $stmt->bindValue(':user_id', (int) $ownerId, PDO::PARAM_INT);
         $stmt->execute();
 
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -104,14 +106,14 @@ class ProjectRepository
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
-            ':user_id'        => $project->getUserId(),
-            ':name'           => $project->getName(),
-            ':description'    => $project->getDescription(),
+            ':user_id' => $project->getUserId(),
+            ':name' => $project->getName(),
+            ':description' => $project->getDescription(),
             ':repository_url' => $project->getRepositoryUrl(),
-            ':live_url'       => $project->getLiveUrl(),
-            ':start_date'     => $project->getStartDate(),
-            ':end_date'       => $project->getEndDate(),
-            ':status'         => $project->getProjectStatus()
+            ':live_url' => $project->getLiveUrl(),
+            ':start_date' => $project->getStartDate(),
+            ':end_date' => $project->getEndDate(),
+            ':status' => $project->getProjectStatus()
         ]);
 
         if ($success) {
@@ -139,14 +141,14 @@ class ProjectRepository
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
-            ':project_id'     => $id,
-            ':name'           => $project->getName(),
-            ':description'    => $project->getDescription(),
+            ':project_id' => $id,
+            ':name' => $project->getName(),
+            ':description' => $project->getDescription(),
             ':repository_url' => $project->getRepositoryUrl(),
-            ':live_url'       => $project->getLiveUrl(),
-            ':start_date'     => $project->getStartDate(),
-            ':end_date'       => $project->getEndDate(),
-            ':status'         => $project->getProjectStatus()
+            ':live_url' => $project->getLiveUrl(),
+            ':start_date' => $project->getStartDate(),
+            ':end_date' => $project->getEndDate(),
+            ':status' => $project->getProjectStatus()
         ]);
 
         return $success;
@@ -206,8 +208,8 @@ class ProjectRepository
                 LIMIT :limit OFFSET :offset';
         $stmt = $this->pdo->prepare($sql);
 
-        $stmt->bindValue(':limit', (int)$limit, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', (int) $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', (int) $offset, PDO::PARAM_INT);
         $stmt->execute();
 
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);

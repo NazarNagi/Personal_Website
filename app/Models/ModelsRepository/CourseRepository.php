@@ -38,10 +38,11 @@ class CourseRepository
         return $this->mapRowToCourse($result);
     }
 
-    public function findPublished($limit, $offset)
+    public function findPublished($limit, $offset, $userId)
     {
         $sql = 'SELECT * FROM course 
                 WHERE status = "published" 
+                AND user_id = :user_id
                 AND deleted_at IS NULL 
                 ORDER BY created_at DESC
                 LIMIT :limit OFFSET :offset';
@@ -49,6 +50,7 @@ class CourseRepository
 
         $stmt->bindValue(':limit', (int)$limit, PDO::PARAM_INT);
         $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+        $stmt->bindValue(':user_id', (int)$userId, PDO::PARAM_INT);
         $stmt->execute();
 
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);

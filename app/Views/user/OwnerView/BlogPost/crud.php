@@ -22,114 +22,106 @@ function escPost($val)
     return htmlspecialchars((string) $val, ENT_QUOTES, 'UTF-8');
 }
 ?>
-<div class="post-form-container" style="max-width: 800px; margin: 0 auto; padding: 20px; font-family: sans-serif;">
-    <h2><?= $title ?></h2>
-    <form action="<?= $actionUrl ?>" method="POST" enctype="multipart/form-data"
-        style="display: flex; flex-direction: column; gap: 15px;">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= $title ?> - Admin Panel</title>
+    <link rel="stylesheet" href="/PHP/Personal_Website/public/assets/admin.css">
+</head>
+<body style="padding: 40px; display: block;">
+    <div class="form-container">
+        <h2><?= $title ?></h2>
+        <form action="<?= $actionUrl ?>" method="POST" enctype="multipart/form-data">
 
-        <!-- Post Basics -->
-        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
-            <legend style="font-weight: bold;">Post Details</legend>
+            <!-- Post Basics -->
+            <fieldset>
+                <legend>Post Details</legend>
 
-            <div style="margin-bottom: 10px;">
-                <label for="blog_id" style="display: block; margin-bottom: 5px;">Select Blog category / Parent Blog
-                    *</label>
-                <select id="blog_id" name="blog_id" required style="width: 100%; padding: 8px; box-sizing: border-box;">
-                    <option value="">-- Select a Blog --</option>
-                    <?php foreach ($blogs as $b): ?>
-                        <option value="<?= $b->getBlogId() ?>" <?= ($isEdit && $post->getBlogId() == $b->getBlogId()) ? 'selected' : '' ?>>
-                            <?= escPost($b->getTitle()) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-
-            <div style="margin-bottom: 10px;">
-                <label for="title" style="display: block; margin-bottom: 5px;">Post Title *</label>
-                <input type="text" id="title" name="title" value="<?= $isEdit ? escPost($post->getTitle()) : '' ?>"
-                    required style="width: 100%; padding: 8px; box-sizing: border-box;">
-            </div>
-
-            <div style="margin-bottom: 10px;">
-                <label for="slug" style="display: block; margin-bottom: 5px;">URL Slug (Optional)</label>
-                <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">Leave blank to
-                    auto-generate from title (e.g., my-first-post).</p>
-                <input type="text" id="slug" name="slug" value="<?= $isEdit ? escPost($post->getSlug()) : '' ?>"
-                    style="width: 100%; padding: 8px; box-sizing: border-box;">
-            </div>
-
-            <div style="margin-bottom: 0;">
-                <label for="content" style="display: block; margin-bottom: 5px;">Content *</label>
-                <textarea id="content" name="content" rows="12" required
-                    style="width: 100%; padding: 8px; box-sizing: border-box; font-family: monospace;"><?= $isEdit ? escPost($post->getContent()) : '' ?></textarea>
-            </div>
-        </fieldset>
-
-        <!-- Status & Visibility -->
-        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
-            <legend style="font-weight: bold;">Publishing Settings</legend>
-            <div style="display: flex; gap: 15px;">
-                <div style="flex: 1;">
-                    <label for="publish_state" style="display: block; margin-bottom: 5px;">Publish State</label>
-                    <select id="publish_state" name="publish_state"
-                        style="width: 100%; padding: 8px; box-sizing: border-box;">
-                        <option value="draft" <?= $isEdit && $post->getPublishState() === 'draft' ? 'selected' : '' ?>>
-                            Draft</option>
-                        <option value="published" <?= $isEdit && $post->getPublishState() === 'published' ? 'selected' : '' ?>>Published</option>
+                <div style="margin-bottom: 10px;">
+                    <label for="blog_id">Select Blog category / Parent Blog *</label>
+                    <select id="blog_id" name="blog_id" required>
+                        <option value="">-- Select a Blog --</option>
+                        <?php foreach ($blogs as $b): ?>
+                            <option value="<?= $b->getBlogId() ?>" <?= ($isEdit && $post->getBlogId() == $b->getBlogId()) ? 'selected' : '' ?>>
+                                <?= escPost($b->getTitle()) ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
-                <div style="flex: 1;">
-                    <label for="post_status" style="display: block; margin-bottom: 5px;">Visibility Status</label>
-                    <select id="post_status" name="post_status"
-                        style="width: 100%; padding: 8px; box-sizing: border-box;">
-                        <option value="1" <?= $isEdit && $post->getPostStatus() == 1 ? 'selected' : '' ?>>Active / Visible
-                        </option>
-                        <option value="0" <?= $isEdit && $post->getPostStatus() == 0 ? 'selected' : '' ?>>Hidden / Archive
-                        </option>
-                    </select>
+
+                <div style="margin-bottom: 10px;">
+                    <label for="title">Post Title *</label>
+                    <input type="text" id="title" name="title" value="<?= $isEdit ? escPost($post->getTitle()) : '' ?>" required>
                 </div>
-                <div style="flex: 1;">
-                    <label for="published_at" style="display: block; margin-bottom: 5px;">Publish Date & Time</label>
-                    <?php
-                    $pubAt = '';
-                    if ($isEdit && $post->getPublishedAt()) {
-                        $pubAt = date('Y-m-d\TH:i', strtotime($post->getPublishedAt()));
-                    }
-                    ?>
-                    <input type="datetime-local" id="published_at" name="published_at" value="<?= $pubAt ?>"
-                        style="width: 100%; padding: 8px; box-sizing: border-box;">
+
+                <div style="margin-bottom: 10px;">
+                    <label for="slug">URL Slug (Optional)</label>
+                    <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">Leave blank to auto-generate from title (e.g., my-first-post).</p>
+                    <input type="text" id="slug" name="slug" value="<?= $isEdit ? escPost($post->getSlug()) : '' ?>">
                 </div>
-            </div>
-        </fieldset>
 
-        <!-- Media Uploads (Approach 1) -->
-        <fieldset style="padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
-            <legend style="font-weight: bold;">Media Uploads</legend>
-            <div style="margin-bottom: 15px;">
-                <label for="featured_media" style="display: block; margin-bottom: 5px; font-weight: bold;">Featured
-                    Image</label>
-                <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">This will be used as the
-                    main header image and thumbnail (stored as `featured_media_id`).</p>
-                <input type="file" id="featured_media" name="featured_media" accept="image/*">
-            </div>
+                <div style="margin-bottom: 0;">
+                    <label for="content">Content *</label>
+                    <textarea id="content" name="content" rows="12" required style="font-family: monospace;"><?= $isEdit ? escPost($post->getContent()) : '' ?></textarea>
+                </div>
+            </fieldset>
 
-            <div>
-                <label for="inline_images" style="display: block; margin-bottom: 5px; font-weight: bold;">Additional /
-                    Inline Images</label>
-                <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">Upload extra images for
-                    the article body (stored via polymorphic `entity_media`).</p>
-                <input type="file" id="inline_images" name="inline_images[]" accept="image/*" multiple>
-            </div>
-        </fieldset>
+            <!-- Status & Visibility -->
+            <fieldset>
+                <legend>Publishing Settings</legend>
+                <div style="display: flex; gap: 15px;">
+                    <div style="flex: 1;">
+                        <label for="publish_state">Publish State</label>
+                        <select id="publish_state" name="publish_state">
+                            <option value="draft" <?= $isEdit && $post->getPublishState() === 'draft' ? 'selected' : '' ?>>Draft</option>
+                            <option value="published" <?= $isEdit && $post->getPublishState() === 'published' ? 'selected' : '' ?>>Published</option>
+                        </select>
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="post_status">Visibility Status</label>
+                        <select id="post_status" name="post_status">
+                            <option value="1" <?= $isEdit && $post->getPostStatus() == 1 ? 'selected' : '' ?>>Active / Visible</option>
+                            <option value="0" <?= $isEdit && $post->getPostStatus() == 0 ? 'selected' : '' ?>>Hidden / Archive</option>
+                        </select>
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="published_at">Publish Date & Time</label>
+                        <?php
+                        $pubAt = '';
+                        if ($isEdit && $post->getPublishedAt()) {
+                            $pubAt = date('Y-m-d\TH:i', strtotime($post->getPublishedAt()));
+                        }
+                        ?>
+                        <input type="datetime-local" id="published_at" name="published_at" value="<?= $pubAt ?>">
+                    </div>
+                </div>
+            </fieldset>
 
-        <div style="display: flex; gap: 15px; margin-top: 10px;">
-            <a href="index.php?action=dashboard&page=blogs"
-                style="padding: 12px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; font-size: 16px; text-align: center;">Cancel
-                / Go Back</a>
-            <button type="submit"
-                style="padding: 12px 20px; background-color: #007BFF; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; flex: 1;">
-                <?= $btnText ?>
-            </button>
-        </div>
-    </form>
-</div>
+            <!-- Media Uploads -->
+            <fieldset>
+                <legend>Media Uploads</legend>
+                <div style="margin-bottom: 15px;">
+                    <label for="featured_media">Featured Image</label>
+                    <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">This will be used as the main header image and thumbnail.</p>
+                    <input type="file" id="featured_media" name="featured_media" accept="image/*">
+                </div>
+
+                <div>
+                    <label for="inline_images">Additional / Inline Images</label>
+                    <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">Upload extra images for the article body.</p>
+                    <input type="file" id="inline_images" name="inline_images[]" accept="image/*" multiple>
+                </div>
+            </fieldset>
+
+            <div class="form-actions">
+                <a href="index.php?action=dashboard&page=blogs" class="btn btn-secondary">Cancel / Go Back</a>
+                <button type="submit" class="btn btn-primary" style="flex: 1;">
+                    <?= $btnText ?>
+                </button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

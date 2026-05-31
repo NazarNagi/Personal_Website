@@ -34,23 +34,7 @@ $isLoggedIn = !empty($_SESSION['username']);
 
 <body>
     <!-- CUSTOM HOMEPAGE NAVBAR -->
-    <nav class="home-nav">
-        <a href="#" class="logo">Portfolify</a>
-        <div class="nav-links">
-            <a href="#home">Home</a>
-            <a href="#features">Features</a>
-            <a href="#about">About</a>
-            <a href="#contact">Contact</a>
-        </div>
-        <div class="nav-actions">
-            <?php if (!$isLoggedIn): ?>
-                <a href="<?php echo frontControllerUrl(['action' => 'login']); ?>" class="btn btn-outline">Login</a>
-                <a href="<?php echo frontControllerUrl(['action' => 'signup']); ?>" class="btn btn-primary">Sign Up</a>
-            <?php else: ?>
-                <a href="<?php echo frontControllerUrl(['action' => 'dashboard']); ?>" class="btn btn-primary">Dashboard</a>
-            <?php endif; ?>
-        </div>
-    </nav>
+    <?php require_once __DIR__ . '/../partials/_navbar.php'; ?>
 
     <!-- HERO SECTION -->
     <section class="hero" id="home">

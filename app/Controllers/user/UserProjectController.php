@@ -113,7 +113,7 @@ class UserProjectController
                 $this->projectServices->handleProjectMedia($project->getProjectId(), $_FILES, $userId);
             }
 
-            header('Location: index.php?action=dashboard&success=' . urlencode('Project created successfully.'));
+            header('Location: index.php?action=dashboard&page=projects&success=' . urlencode('Project created successfully.'));
             exit;
         } catch (Exception $e) {
             http_response_code(400);
@@ -144,7 +144,7 @@ class UserProjectController
                 $this->projectServices->handleProjectMedia($projectId, $_FILES, $userId);
             }
 
-            header('Location: index.php?action=dashboard&success=' . urlencode('Project updated successfully.'));
+            header('Location: index.php?action=dashboard&page=projects&success=' . urlencode('Project updated successfully.'));
             exit;
         } catch (Exception $e) {
             http_response_code(400);
@@ -163,7 +163,7 @@ class UserProjectController
 
         try {
             $this->projectServices->deleteProject($projectId, $userId);
-            header('Location: index.php?action=dashboard&success=' . urlencode('Project deleted successfully.'));
+            header('Location: index.php?action=dashboard&page=projects&success=' . urlencode('Project deleted successfully.'));
             exit;
         } catch (Exception $e) {
             http_response_code(400);

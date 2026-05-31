@@ -54,6 +54,86 @@ class AuthController
             exit;
         }
     }
+    public function updateEmail() //
+    {
+        if (!$this->validatePostMethod()) {
+            exit;
+        }
+
+        if (session_status() === PHP_SESSION_NONE)
+            session_start();
+        $userId = $_SESSION['user_id'] ?? null;
+        if (!$userId) {
+            header('Location: index.php?action=login&error=' . urlencode('Please log in first.'));
+            exit;
+        }
+
+        $email = trim($_POST['email'] ?? '');
+
+        if ($email === '') {
+            header('Location: index.php?action=dashboard&page=profile&error=' . urlencode('Email is required.'));
+            exit;
+        }
+
+        try {
+            $updated = $this->authServices->updateEmail($userId, $email);
+            if (!$updated) {
+                header('Location: index.php?action=dashboard&page=profile&error=' . urlencode('Failed to update email.'));
+                exit;
+            }
+
+            $_SESSION['email'] = $email;
+
+            header('Location: index.php?action=dashboard&page=profile&success=' . urlencode('Email updated successfully.'));
+            exit;
+        } catch (Exception $e) {
+            header('Location: index.php?action=dashboard&page=profile&error=' . urlencode($e->getMessage()));
+            exit;
+        }
+    }
+
+    public function updatePassword() //
+    {
+        if (!$this->validatePostMethod()) {
+            exit;
+        }
+
+        if (session_status() === PHP_SESSION_NONE)
+            session_start();
+        $userId = $_SESSION['user_id'] ?? null;
+        if (!$userId) {
+            header('Location: index.php?action=login&error=' . urlencode('Please log in first.'));
+            exit;
+        }
+
+        $currentPassword = $_POST['current_password'] ?? '';
+        $newPassword = $_POST['new_password'] ?? '';
+        $confirmPassword = $_POST['confirm_password'] ?? '';
+
+        if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
+            header('Location: index.php?action=dashboard&page=profile&error=' . urlencode('All password fields are required.'));
+            exit;
+        }
+
+        if ($newPassword !== $confirmPassword) {
+            header('Location: index.php?action=dashboard&page=profile&error=' . urlencode('New passwords do not match.'));
+            exit;
+        }
+
+        try {
+            $updated = $this->authServices->updatePassword($userId, $currentPassword, $newPassword);
+            if (!$updated) {
+                header('Location: index.php?action=dashboard&page=profile&error=' . urlencode('Failed to update password.'));
+                exit;
+            }
+
+            header('Location: index.php?action=dashboard&page=profile&success=' . urlencode('Password updated successfully.'));
+            exit;
+        } catch (Exception $e) {
+            header('Location: index.php?action=dashboard&page=profile&error=' . urlencode($e->getMessage()));
+            exit;
+        }
+    }
 
     public function showSignup() //
     {
@@ -85,10 +165,11 @@ class AuthController
 
         try {
             $user = $this->authServices->login($emailOrUsername, $password);
+
             if (!$user) {
                 return false;
             }
-            $this->startSession($user->getUserId(), $user->getUsername(), $user->getUserRole());
+            $this->startSession($user->getUserId(), $user->getUsername(), $user->getUserRole(), $user->getEmail());
 
             if ($_SESSION['user_role'] === 'user') {
                 header('Location: index.php?action=dashboard');
@@ -117,7 +198,7 @@ class AuthController
         require_once __DIR__ . '/../../Views/auth/login.php';
     }
 
-    public function startSession($userId, $username, $role) //
+    public function startSession($userId, $username, $role, $email) //
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
@@ -126,6 +207,7 @@ class AuthController
         $_SESSION['user_id'] = $userId;
         $_SESSION['username'] = $username;
         $_SESSION['user_role'] = $role;
+        $_SESSION['email'] = $email;
     }
 
     public function endSession() //

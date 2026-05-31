@@ -17,7 +17,7 @@ class AuthServices
 
     public function login($emailOrUsername, $password) //
     {
-        $identifier = trim((string)$emailOrUsername);
+        $identifier = trim((string) $emailOrUsername);
         if ($identifier === '') {
             throw new InvalidArgumentException('Invalid Credentials.');
         }
@@ -29,6 +29,11 @@ class AuthServices
             }
 
             $user = $this->userRepository->findUserByEmail($email);
+            $status = $user->getUserStatus();
+            if ($status == 0) {
+                throw new RuntimeException('Account is inactive.');
+
+            }
         } else {
             $username = $this->normalizeUsername($identifier);
             $user = $this->userRepository->findUserByUsername($username);
@@ -74,12 +79,12 @@ class AuthServices
     //suggest
     private function normalizeEmail($email)
     {
-        return strtolower(trim((string)$email));
+        return strtolower(trim((string) $email));
     }
     //suggest
     private function normalizeUsername($username)
     {
-        return trim((string)$username);
+        return trim((string) $username);
     }
 
 
@@ -137,5 +142,34 @@ class AuthServices
     public function usernameExist($username)
     {
         return $this->usernameExists($username);
+    }
+
+    public function updateEmail($userId, $email)
+    {
+        $email = $this->normalizeEmail($email);
+        if (!$this->validateEmail($email)) {
+            throw new InvalidArgumentException('Invalid Email format.');
+        }
+
+        if ($this->userRepository->emailExists($email, $userId)) {
+            throw new RuntimeException('This email is already in use by another account.');
+        }
+
+        return $this->userRepository->updateUserEmail($userId, $email);
+    }
+
+    public function updatePassword($userId, $currentPassword, $newPassword)
+    {
+        $user = $this->userRepository->findUserById($userId);
+        if (!$user || !$user->checkPassword($currentPassword)) {
+            throw new RuntimeException('Incorrect current password.');
+        }
+
+        if (!$this->validatePassword($newPassword)) {
+            throw new InvalidArgumentException('New password does not meet security requirements.');
+        }
+
+        $passwordHash = password_hash($newPassword, PASSWORD_ARGON2ID);
+        return $this->userRepository->updatePassword($userId, $passwordHash);
     }
 }

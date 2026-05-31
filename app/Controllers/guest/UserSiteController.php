@@ -32,12 +32,11 @@ class UserSiteController
         $this->mediaRepository = $mediaRepository;
     }
 
-    // Projects
-    public function projectsIndex()
+    public function projectsIndex($userId)
     {
         $limit = 20;
         $offset = 0;
-        $projects = $this->projectRepository->findAllActive($limit, $offset);
+        $projects = $this->projectRepository->findAllActive($limit, $offset, $userId);
         require_once __DIR__ . '/../../Views/guest/Projects/index.php';
     }
 
@@ -49,18 +48,18 @@ class UserSiteController
             echo "Project not found or is not active.";
             exit;
         }
-        
+
         $projectMedia = []; // Fetch related media if implemented
-        
+
         require_once __DIR__ . '/../../Views/guest/Projects/show.php';
     }
 
     // Certifications
-    public function certificationsIndex()
+    public function certificationsIndex($userId)
     {
         $limit = 50;
         $offset = 0;
-        $certifications = $this->certificationRepository->findActiveByDate(date('Y-m-d'));
+        $certifications = $this->certificationRepository->findActiveByDate(date('Y-m-d'), $userId);
         require_once __DIR__ . '/../../Views/guest/Certifications/index.php';
     }
 
@@ -72,21 +71,16 @@ class UserSiteController
             echo "Certification not found or is not active.";
             exit;
         }
-        
+
         require_once __DIR__ . '/../../Views/guest/Certifications/show.php';
     }
 
     // Blogs
-    public function blogsIndex()
+    public function blogsIndex($userId)
     {
         $limit = 20;
         $offset = 0;
-        // Let's list all blogs instead of posts
-        // For backwards compatibility we can keep showing all published posts here if the user wanted a global feed
-        // But if they have multiple blogs, we might want to list the Blogs themselves.
-        // I will keep it listing all published posts for the main Blog page, or list the Blogs.
-        // Let's list blogs!
-        $blogs = $this->blogRepository->findByUser($this->userRepository->findActiveUsers(1,0)[0]->getUserId() ?? 1); // Assuming user 1
+        $blogs = $this->blogRepository->findByUser($userId);
         require_once __DIR__ . '/../../Views/guest/Blog/index.php';
     }
 
@@ -99,7 +93,7 @@ class UserSiteController
             exit;
         }
         $posts = $this->postRepository->findByBlog($id, 20, 0); // Fetch published posts for this blog
-        
+
         require_once __DIR__ . '/../../Views/guest/Blog/show.php';
     }
 
@@ -117,11 +111,11 @@ class UserSiteController
     }
 
     // Courses
-    public function coursesIndex()
+    public function coursesIndex($userId)
     {
         $limit = 20;
         $offset = 0;
-        $courses = $this->courseRepository->findPublished($limit, $offset);
+        $courses = $this->courseRepository->findPublished($limit, $offset, $userId);
         require_once __DIR__ . '/../../Views/guest/Courses/index.php';
     }
 
@@ -134,7 +128,7 @@ class UserSiteController
             exit;
         }
         $lectures = $this->lectureRepository->findByCourse($course->getCourseId());
-        
+
         require_once __DIR__ . '/../../Views/guest/Courses/show.php';
     }
 
@@ -147,15 +141,14 @@ class UserSiteController
             exit;
         }
         $course = $this->courseRepository->findById($lecture->getCourseId());
-        
+
         require_once __DIR__ . '/../../Views/guest/Courses/Lectures/show.php';
     }
 
-    public function lecturesIndex()
+    public function lecturesIndex($userId)
     {
         $limit = 50;
         $offset = 0;
-        $userId = $this->userRepository->findActiveUsers(1,0)[0]->getUserId() ?? 1; // Assuming user 1
         $lectures = $this->lectureRepository->findLecturesByUser($userId);
         require_once __DIR__ . '/../../Views/guest/Courses/Lectures/index.php';
     }

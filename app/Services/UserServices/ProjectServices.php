@@ -43,6 +43,7 @@ class ProjectServices
             'live_url' => isset($data['live_url']) ? filter_var(trim($data['live_url']), FILTER_SANITIZE_URL) : null,
             'start_date' => isset($data['start_date']) ? trim($data['start_date']) : null,
             'end_date' => isset($data['end_date']) ? trim($data['end_date']) : null,
+            'project_status' => isset($data['project_status']) ? (int)$data['project_status'] : 1,
         ];
 
         // If this is an update, verify project exists and (optionally) ownership
@@ -135,6 +136,9 @@ class ProjectServices
         $project->setLiveUrl($sanitized['live_url'] ?? null);
         $project->setStartDate($sanitized['start_date'] ?? null);
         $project->setEndDate($sanitized['end_date'] ?? null);
+        if (isset($sanitized['project_status'])) {
+            $project->setProjectStatus($sanitized['project_status']);
+        }
 
         // 4. Persist changes
         $updated = $this->projectRepository->updateProject($projectId, $project);

@@ -17,7 +17,12 @@ set_exception_handler(function(Throwable $e) {
     
     // Show safe error to user
     http_response_code(500);
-    echo json_encode(['error' => 'An error occurred. Please try again.']);
+    $viewPath = __DIR__ . '/app/Views/systemErrors/internalServerError.php';
+    if (file_exists($viewPath)) {
+        require_once $viewPath;
+    } else {
+        echo "500 Internal Server Error";
+    }
 });
 
 
@@ -229,6 +234,42 @@ function createUserMediaController()
     }
 }
 
+function createUserProfileController()
+{
+    try {
+        $pdo = getDatabaseConnection();
+
+        require_once __DIR__ . '/app/Models/ModelsRepository/ProfileRepository.php';
+        require_once __DIR__ . '/app/Services/UserServices/ProfileService.php';
+        require_once __DIR__ . '/app/Controllers/user/UserProfileController.php';
+
+        $profileRepository = new ProfileRepository($pdo);
+        $profileService = new ProfileService($profileRepository);
+
+        return new UserProfileController($profileService);
+    } catch (Throwable $e) {
+        throw new RuntimeException('Application bootstrap failed for UserProfileController.', 0, $e);
+    }
+}
+
+function createUserContactMessageController()
+{
+    try {
+        $pdo = getDatabaseConnection();
+
+        require_once __DIR__ . '/app/Models/ModelsRepository/ContactMessageRepository.php';
+        require_once __DIR__ . '/app/Services/UserServices/ContactMessageService.php';
+        require_once __DIR__ . '/app/Controllers/user/UserContactMessageController.php';
+
+        $messageRepository = new ContactMessageRepository($pdo);
+        $messageService = new ContactMessageService($messageRepository);
+
+        return new UserContactMessageController($messageService);
+    } catch (Throwable $e) {
+        throw new RuntimeException('Application bootstrap failed for UserContactMessageController.', 0, $e);
+    }
+}
+
 function createDashboardController()
 {
     try {
@@ -241,6 +282,8 @@ function createDashboardController()
         require_once __DIR__ . '/app/Models/ModelsRepository/CourseRepository.php';
         require_once __DIR__ . '/app/Models/ModelsRepository/LectureRepository.php';
         require_once __DIR__ . '/app/Models/ModelsRepository/MediaRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/ContactMessageRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/ProfileRepository.php';
         require_once __DIR__ . '/app/Controllers/user/DashboardController.php';
 
         $projectRepository = new ProjectRepository($pdo);
@@ -250,8 +293,10 @@ function createDashboardController()
         $courseRepository = new CourseRepository($pdo);
         $lectureRepository = new LectureRepository($pdo);
         $mediaRepository = new MediaRepository($pdo);
+        $messageRepository = new ContactMessageRepository($pdo);
+        $profileRepository = new ProfileRepository($pdo);
         
-        return new DashboardController($projectRepository, $certificationRepository, $blogRepository, $postRepository, $courseRepository, $lectureRepository, $mediaRepository);
+        return new DashboardController($projectRepository, $certificationRepository, $blogRepository, $postRepository, $courseRepository, $lectureRepository, $mediaRepository, $messageRepository, $profileRepository);
     } catch (Throwable $e) {
         throw new RuntimeException('Application bootstrap failed for DashboardController.', 0, $e);
     }
