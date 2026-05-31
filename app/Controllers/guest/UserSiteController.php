@@ -49,6 +49,7 @@ class UserSiteController
             exit;
         }
 
+        $user = $this->userRepository->findUserById($project->getUserId());
         $projectMedia = []; // Fetch related media if implemented
 
         require_once __DIR__ . '/../../Views/guest/Projects/show.php';
@@ -59,7 +60,7 @@ class UserSiteController
     {
         $limit = 50;
         $offset = 0;
-        $certifications = $this->certificationRepository->findActiveByDate(date('Y-m-d'), $userId);
+        $certifications = $this->certificationRepository->findActiveByUser($userId);
         require_once __DIR__ . '/../../Views/guest/Certifications/index.php';
     }
 
@@ -72,6 +73,7 @@ class UserSiteController
             exit;
         }
 
+        $user = $this->userRepository->findUserById($certification->getUserId());
         require_once __DIR__ . '/../../Views/guest/Certifications/show.php';
     }
 
@@ -92,6 +94,8 @@ class UserSiteController
             echo "Blog not found or is not active.";
             exit;
         }
+
+        $user = $this->userRepository->findUserById($blog->getUserId());
         $posts = $this->postRepository->findByBlog($id, 20, 0); // Fetch published posts for this blog
 
         require_once __DIR__ . '/../../Views/guest/Blog/show.php';
@@ -106,6 +110,7 @@ class UserSiteController
             exit;
         }
         $blog = $this->blogRepository->findById($post->getBlogId());
+        $user = $this->userRepository->findUserById($blog->getUserId());
 
         require_once __DIR__ . '/../../Views/guest/Blog/Posts/show.php';
     }
@@ -127,6 +132,8 @@ class UserSiteController
             echo "Course not found or is not published.";
             exit;
         }
+
+        $user = $this->userRepository->findUserById($course->getUserId());
         $lectures = $this->lectureRepository->findByCourse($course->getCourseId());
 
         require_once __DIR__ . '/../../Views/guest/Courses/show.php';
@@ -141,6 +148,7 @@ class UserSiteController
             exit;
         }
         $course = $this->courseRepository->findById($lecture->getCourseId());
+        $user = $this->userRepository->findUserById($course->getUserId());
 
         require_once __DIR__ . '/../../Views/guest/Courses/Lectures/show.php';
     }

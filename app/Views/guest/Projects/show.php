@@ -24,19 +24,22 @@ if (!function_exists('assetUrl')) {
 
     <!-- PROJECT CONTENT -->
     <main class="container-reading">
-        <a href="<?php echo frontControllerUrl(['action' => 'projects']); ?>" class="back-link">&larr; Back to Projects</a>
+        <a href="<?php echo frontControllerUrl(['url' => $portfolioUsername . '/projects']); ?>"
+            class="back-link">&larr; Back to Projects</a>
 
         <header class="hero-header">
             <h1 class="hero-title">
                 <?= htmlspecialchars($project->getName()) ?>
             </h1>
-            
+
             <div class="hero-meta">
                 <?php if ($project->getStartDate()): ?>
-                    <span><strong>Started:</strong> <?= htmlspecialchars(date('M Y', strtotime($project->getStartDate()))) ?></span>
+                    <span><strong>Started:</strong>
+                        <?= htmlspecialchars(date('M Y', strtotime($project->getStartDate()))) ?></span>
                 <?php endif; ?>
                 <?php if ($project->getEndDate()): ?>
-                    <span><strong>Ended:</strong> <?= htmlspecialchars(date('M Y', strtotime($project->getEndDate()))) ?></span>
+                    <span><strong>Ended:</strong>
+                        <?= htmlspecialchars(date('M Y', strtotime($project->getEndDate()))) ?></span>
                 <?php elseif ($project->getStartDate()): ?>
                     <span><strong>Ended:</strong> Ongoing</span>
                 <?php endif; ?>
@@ -46,7 +49,8 @@ if (!function_exists('assetUrl')) {
 
         <div class="content-body">
             <?php if (method_exists($project, 'getMainCoverUrl') && $project->getMainCoverUrl()): ?>
-                <img src="<?= htmlspecialchars($project->getMainCoverUrl()) ?>" alt="<?= htmlspecialchars($project->getName()) ?>">
+                <img src="<?= htmlspecialchars($project->getMainCoverUrl()) ?>"
+                    alt="<?= htmlspecialchars($project->getName()) ?>">
             <?php endif; ?>
 
             <div>
@@ -56,12 +60,14 @@ if (!function_exists('assetUrl')) {
             <?php if ($project->getLiveUrl() || $project->getRepositoryUrl()): ?>
                 <div style="display: flex; gap: 1rem; margin-top: 2.5rem;">
                     <?php if ($project->getLiveUrl()): ?>
-                        <a href="<?= htmlspecialchars($project->getLiveUrl()) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                        <a href="<?= htmlspecialchars($project->getLiveUrl()) ?>" target="_blank" rel="noopener noreferrer"
+                            class="btn btn-primary">
                             View Live Project
                         </a>
                     <?php endif; ?>
                     <?php if ($project->getRepositoryUrl()): ?>
-                        <a href="<?= htmlspecialchars($project->getRepositoryUrl()) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+                        <a href="<?= htmlspecialchars($project->getRepositoryUrl()) ?>" target="_blank"
+                            rel="noopener noreferrer" class="btn btn-outline">
                             Source Code
                         </a>
                     <?php endif; ?>
@@ -73,4 +79,5 @@ if (!function_exists('assetUrl')) {
     <!-- FOOTER -->
     <?php require_once __DIR__ . '/../../partials/_footer.php'; ?>
 </body>
+
 </html>

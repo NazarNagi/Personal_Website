@@ -62,6 +62,7 @@ class CertificationRepository
         $sql = 'SELECT * FROM certification 
                 WHERE certification_status = 1 
                 AND deleted_at IS NULL 
+                AND user_id = :user_id
                 AND (expiration_date IS NULL OR expiration_date >= :today)';
 
         $params = [':today' => $today];
@@ -86,6 +87,29 @@ class CertificationRepository
 
         return $certs;
     }
+    public function findActiveByUser($userId)
+    {
+        // Finds certs that are NOT expired (expiration_date is NULL or >= today)
+        $sql = 'SELECT * FROM certification 
+                WHERE certification_status = 1 
+                AND deleted_at IS NULL 
+                AND user_id = :user_id';
+        $stmt = $this->pdo->prepare($sql);
+
+
+        $stmt->bindValue(':user_id', (int) $userId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+
+        $certs = [];
+        foreach ($results as $row) {
+            $certs[] = $this->mapRowToCertification($row);
+        }
+
+        return $certs;
+    }
 
     public function createCertification(Certification $cert)
     {
@@ -96,12 +120,12 @@ class CertificationRepository
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
-            ':user_id'              => $cert->getUserId(),
-            ':name'                 => $cert->getName(),
+            ':user_id' => $cert->getUserId(),
+            ':name' => $cert->getName(),
             ':issuing_organization' => $cert->getIssuingOrganization(),
-            ':issue_date'           => $cert->getIssueDate(),
-            ':expiration_date'      => $cert->getExpirationDate(),
-            ':cert_url'             => $cert->getCertUrl()
+            ':issue_date' => $cert->getIssueDate(),
+            ':expiration_date' => $cert->getExpirationDate(),
+            ':cert_url' => $cert->getCertUrl()
         ]);
 
         return $success;
@@ -123,13 +147,13 @@ class CertificationRepository
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
-            ':cert_id'              => $id,
-            ':name'                 => $cert->getName(),
+            ':cert_id' => $id,
+            ':name' => $cert->getName(),
             ':issuing_organization' => $cert->getIssuingOrganization(),
-            ':issue_date'           => $cert->getIssueDate(),
-            ':expiration_date'      => $cert->getExpirationDate(),
-            ':cert_url'             => $cert->getCertUrl(),
-            ':status'               => $cert->getCertificationStatus()
+            ':issue_date' => $cert->getIssueDate(),
+            ':expiration_date' => $cert->getExpirationDate(),
+            ':cert_url' => $cert->getCertUrl(),
+            ':status' => $cert->getCertificationStatus()
         ]);
 
         return $success;
@@ -145,7 +169,7 @@ class CertificationRepository
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
-            ':cert_id'    => $id,
+            ':cert_id' => $id,
             ':deleted_at' => date('Y-m-d H:i:s')
         ]);
 
