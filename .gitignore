@@ -57,3 +57,9 @@ scratch/
 Untitled-*.yaml
 Untitled-*.json
 site_map.html
+commit_msg.txt
+project_history_plans.md
+
+# ----- Logs Directory -------------------------------------------------------
+/logs/*
+!/logs/.gitkeep
