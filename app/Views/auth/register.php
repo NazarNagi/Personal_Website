@@ -51,7 +51,14 @@ $emailInput = trim($_GET['email'] ?? '');
 
                 <button class="btn" type="submit">Create Account</button>
             </form>
-
+            <!--  
+            <div style="text-align: center; margin: 15px 0;">
+                <p style="margin-bottom: 10px; color: #666; font-size: 0.9rem;">— OR —</p>
+                <a href="index.php?action=google_login" class="btn" style="background-color: #db4437; color: white; display: inline-block; text-align: center; text-decoration: none; width: 100%;">
+                    Register with Google
+                </a>
+            </div>
+-->
             <div class="link-row">
                 <p>Already have an account?</p>
                 <a href="index.php?action=login">Go to Login</a>

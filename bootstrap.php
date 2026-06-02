@@ -5,7 +5,7 @@ require_once __DIR__ . '/app/Services/logger.php';
 // Global handler 
 // 3. Centralized Exception Handling (Observability)
 // Add a global error handler in bootstrap.php:
-set_exception_handler(function(Throwable $e) {
+set_exception_handler(function (Throwable $e) {
     Logger::error('Uncaught exception', [
         'message' => $e->getMessage(),
         'file' => $e->getFile(),
@@ -14,7 +14,7 @@ set_exception_handler(function(Throwable $e) {
         'user' => $_SESSION['username'] ?? 'guest',
         'url' => $_SERVER['REQUEST_URI'] ?? null,
     ]);
-    
+
     // Show safe error to user
     http_response_code(500);
     $viewPath = __DIR__ . '/app/Views/systemErrors/internalServerError.php';
@@ -251,7 +251,26 @@ function createUserProfileController()
         throw new RuntimeException('Application bootstrap failed for UserProfileController.', 0, $e);
     }
 }
+/*
+function createUserAuthController()
+{
+    try {
+        $pdo = getDatabaseConnection();
 
+        require_once __DIR__ . '/app/Models/ModelsRepository/UserRepository.php';
+        require_once __DIR__ . '/app/Services/AuthServices/AuthServices.php';
+        require_once __DIR__ . '/app/Controllers/auth/AuthController.php';
+
+
+        $UserRepository = new UserRepository($pdo);
+        $AuthService = new AuthServices($UserRepository);
+
+        return new AuthController($AuthService);
+    } catch (Throwable $e) {
+        throw new RuntimeException('Application bootstrap failed for AuthController.', 0, $e);
+    }
+}
+*/
 function createUserContactMessageController()
 {
     try {
@@ -295,7 +314,7 @@ function createDashboardController()
         $mediaRepository = new MediaRepository($pdo);
         $messageRepository = new ContactMessageRepository($pdo);
         $profileRepository = new ProfileRepository($pdo);
-        
+
         return new DashboardController($projectRepository, $certificationRepository, $blogRepository, $postRepository, $courseRepository, $lectureRepository, $mediaRepository, $messageRepository, $profileRepository);
     } catch (Throwable $e) {
         throw new RuntimeException('Application bootstrap failed for DashboardController.', 0, $e);
@@ -306,7 +325,7 @@ function createUserSiteController()
 {
     try {
         $pdo = getDatabaseConnection();
-        
+
         require_once __DIR__ . '/app/Models/ModelsRepository/UserRepository.php';
         require_once __DIR__ . '/app/Models/ModelsRepository/ProjectRepository.php';
         require_once __DIR__ . '/app/Models/ModelsRepository/CertificationRepository.php';
@@ -325,14 +344,14 @@ function createUserSiteController()
         $lectureRepository = new LectureRepository($pdo);
         $userRepository = new UserRepository($pdo);
         $mediaRepository = new MediaRepository($pdo);
-        
+
         return new UserSiteController(
-            $projectRepository, 
-            $certificationRepository, 
-            $blogRepository, 
-            $postRepository, 
-            $courseRepository, 
-            $lectureRepository, 
+            $projectRepository,
+            $certificationRepository,
+            $blogRepository,
+            $postRepository,
+            $courseRepository,
+            $lectureRepository,
             $userRepository,
             $mediaRepository
         );

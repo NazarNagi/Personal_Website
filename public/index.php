@@ -255,7 +255,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $contProfile->store($_POST);
         exit;
     }
-
+    /*
+        if ($action === 'forget_password') {
+            $contAuth = createUserAuthController();
+            $contAuth->forgetPassword($_POST);
+            exit;
+        }
+     */
     // Contact Message Routing
     if ($action === 'store_message') {
         $contMessage = createUserContactMessageController();
@@ -358,12 +364,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $contAuth->showLogin();
         exit;
     }
+    /*
+        if ($action === 'google_callback') {
+            $contAuth->google_callback();
+            exit;
+        }
 
+        if ($action === 'google_login') {
+            $contAuth->googleLogin();
+            exit;
+        }
+    */
     if ($action === 'signup') {
         $contAuth->showSignup();
         exit;
     }
-
+    /* 
+        if ($action === 'forget_password') {
+            $contAuth->showForgetPassword();
+            exit;
+        }
+    */
     if ($action === 'dashboard') {
         $contDashboard = createDashboardController();
         $contDashboard->index();

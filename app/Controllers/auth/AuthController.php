@@ -267,4 +267,69 @@ class AuthController
 
         return true;
     }
+    /*
+       public function showForgetPassword()
+       {
+           if (session_status() === PHP_SESSION_NONE) {
+               session_start();
+           }
+
+           require_once __DIR__ . '/../../Views/auth/forget_password.php';
+       }
+
+
+           public function forgetPassword()
+           {
+               if (!$this->validatePostMethod()) {
+                   exit;
+               }
+
+               $emailOrUsername = trim($_POST['input'] ?? ($_POST['email'] ?? ''));
+               $current_password = $_POST['current_password'] ?? '';
+               $new_password = $_POST['new_password'] ?? '';
+
+               if ($emailOrUsername === '' || $current_password === '' || $new_password === '') {
+                   $params = http_build_query([
+                       'action' => 'forget_password',
+                       'error' => 'Email/Username, current password, and new password are required.',
+                       'input' => $emailOrUsername,
+                   ]);
+                   header('Location: index.php?' . $params);
+                   exit;
+               }
+
+               if ($current_password === $new_password) {
+                   $params = http_build_query([
+                       'action' => 'forget_password',
+                       'error' => 'New password cannot be the same as the current password.',
+                       'input' => $emailOrUsername,
+                   ]);
+                   header('Location: index.php?' . $params);
+                   exit;
+               }
+
+               try {
+                   // Use the login method to verify the user exists and the current password is correct
+                   $user = $this->authServices->login($emailOrUsername, $current_password);
+
+                   if (!$user) {
+                       throw new Exception("Invalid credentials.");
+                   }
+
+                   // Note the correct parameter order and getter
+                   $this->authServices->updatePassword($user->getUserId(), $current_password, $new_password);
+
+                   header('Location: index.php?action=login&success=' . urlencode('Password reset successfully. Please login.'));
+                   exit;
+               } catch (Exception $e) {
+                   $params = http_build_query([
+                       'action' => 'forget_password',
+                       'error' => $e->getMessage(),
+                       'input' => $emailOrUsername,
+                   ]);
+                   header('Location: index.php?' . $params);
+                   exit;
+               }
+           }
+       */
 }

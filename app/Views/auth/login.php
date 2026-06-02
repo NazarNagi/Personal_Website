@@ -41,10 +41,22 @@ $emailOrUsernameInput = trim($_GET['input'] ?? ($_GET['email'] ?? ''));
                     <label for="password">Password</label>
                     <input type="password" id="password" name="password" required>
                 </div>
-
+                <!--  
+                <div style="text-align: right; margin-bottom: 15px;">
+                    <a href="index.php?action=forget_password" style="font-size: 0.9rem; text-decoration: none;">Forgot Password?</a>
+                </div>
+-->
                 <button class="btn" type="submit">Login</button>
             </form>
-
+            <!--  
+            <div style="text-align: center; margin: 15px 0;">
+                <p style="margin-bottom: 10px; color: #666; font-size: 0.9rem;">— OR —</p>
+                <a href="index.php?action=google_login" class="btn"
+                    style="background-color: #db4437; color: white; display: inline-block; text-align: center; text-decoration: none; width: 100%;">
+                    Login with Google
+                </a>
+            </div>
+-->
             <div class="link-row">
                 <p>No account yet?</p>
                 <a href="index.php?action=signup">Go to Signup</a>
