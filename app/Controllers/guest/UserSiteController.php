@@ -45,7 +45,7 @@ class UserSiteController
         $project = $this->projectRepository->findById($id);
         if (!$project || $project->getProjectStatus() != 1) {
             header("HTTP/1.0 404 Not Found");
-            echo "Project not found or is not active.";
+            require_once __DIR__ . '/../../Views/systemErrors/commingSoon.php';
             exit;
         }
 
@@ -69,7 +69,7 @@ class UserSiteController
         $certification = $this->certificationRepository->findById($id);
         if (!$certification || $certification->getCertificationStatus() != 1) {
             header("HTTP/1.0 404 Not Found");
-            echo "Certification not found or is not active.";
+            require_once __DIR__ . '/../../Views/systemErrors/commingSoon.php';
             exit;
         }
 
@@ -82,7 +82,7 @@ class UserSiteController
     {
         $limit = 20;
         $offset = 0;
-        $blogs = $this->blogRepository->findByUser($userId);
+        $blogs = $this->blogRepository->findPublishedByUser($userId);
         require_once __DIR__ . '/../../Views/guest/Blog/index.php';
     }
 
@@ -91,7 +91,7 @@ class UserSiteController
         $blog = $this->blogRepository->findById($id);
         if (!$blog || $blog->getBlogStatus() != 1) {
             header("HTTP/1.0 404 Not Found");
-            echo "Blog not found or is not active.";
+            require_once __DIR__ . '/../../Views/systemErrors/commingSoon.php';
             exit;
         }
 
@@ -106,7 +106,7 @@ class UserSiteController
         $post = $this->postRepository->findById($id);
         if (!$post || $post->getPublishState() !== 'published') {
             header("HTTP/1.0 404 Not Found");
-            echo "Post not found or is not published.";
+            require_once __DIR__ . '/../../Views/systemErrors/commingSoon.php';
             exit;
         }
         $blog = $this->blogRepository->findById($post->getBlogId());
@@ -129,7 +129,7 @@ class UserSiteController
         $course = $this->courseRepository->findById($id);
         if (!$course || $course->getStatus() !== 'published') {
             header("HTTP/1.0 404 Not Found");
-            echo "Course not found or is not published.";
+            require_once __DIR__ . '/../../Views/systemErrors/commingSoon.php';
             exit;
         }
 
@@ -144,7 +144,7 @@ class UserSiteController
         $lecture = $this->lectureRepository->findById($id);
         if (!$lecture || $lecture->getLectureStatus() != 1) {
             header("HTTP/1.0 404 Not Found");
-            echo "Lecture not found or is not active.";
+            require_once __DIR__ . '/../../Views/systemErrors/commingSoon.php';
             exit;
         }
         $course = $this->courseRepository->findById($lecture->getCourseId());

@@ -302,6 +302,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 exit;
             }
 
+            // Store the username in session for fallback routes (e.g., error pages)
+            $_SESSION['guest_portfolio_username'] = $user->getUsername();
             $userId = $user->getUserId();
 
             if ($subPage === 'projects') {

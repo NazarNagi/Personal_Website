@@ -51,6 +51,25 @@ class BlogRepository
 
         return $blogs;
     }
+    public function findPublishedByUser($userId)
+    {
+        $sql = 'SELECT * FROM blog 
+                WHERE user_id = :user_id 
+                AND deleted_at IS NULL 
+                AND blog_status = 1
+                ORDER BY created_at DESC';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':user_id' => $userId]);
+
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $blogs = [];
+        foreach ($results as $row) {
+            $blogs[] = $this->mapRowToBlog($row);
+        }
+
+        return $blogs;
+    }
 
     public function createBlog(Blog $blog)
     {
@@ -61,8 +80,8 @@ class BlogRepository
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
-            ':user_id'     => $blog->getUserId(),
-            ':title'       => $blog->getTitle(),
+            ':user_id' => $blog->getUserId(),
+            ':title' => $blog->getTitle(),
             ':description' => $blog->getDescription()
         ]);
 
@@ -82,10 +101,10 @@ class BlogRepository
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
-            ':blog_id'     => $id,
-            ':title'       => $blog->getTitle(),
+            ':blog_id' => $id,
+            ':title' => $blog->getTitle(),
             ':description' => $blog->getDescription(),
-            ':status'      => $blog->getBlogStatus()
+            ':status' => $blog->getBlogStatus()
         ]);
 
         return $success;
@@ -102,7 +121,7 @@ class BlogRepository
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
-            ':blog_id'    => $id,
+            ':blog_id' => $id,
             ':deleted_at' => date('Y-m-d H:i:s')
         ]);
 
@@ -132,8 +151,8 @@ class BlogRepository
                 ORDER BY created_at DESC 
                 LIMIT :limit OFFSET :offset';
         $stmt = $this->pdo->prepare($sql);
-        $stmt->bindValue(':limit', (int)$limit, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', (int) $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', (int) $offset, PDO::PARAM_INT);
         $stmt->execute();
 
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
