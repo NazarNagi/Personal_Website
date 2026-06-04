@@ -16,46 +16,54 @@ function escCourse($val)
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $title ?> - Admin Panel</title>
     <link rel="stylesheet" href="/PHP/Personal_Website/public/assets/admin.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body style="padding: 40px; display: block;">
-    <div class="form-container">
-        <h2><?= $title ?></h2>
-        <p style="color: #666; font-size: 0.9em; margin-bottom: 20px;">Use this to create a new Course category. Later, you
+<body class="bg-gray-100 min-h-screen p-4 md:p-8 font-sans">
+    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gray-50 border-b border-gray-200 px-8 py-5">
+            <h2 class="text-2xl font-bold text-gray-800 m-0"><?= $title ?></h2>
+        </div>
+        
+        <form action="<?= $actionUrl ?>" method="POST" enctype="multipart/form-data" class="p-8 space-y-10">
+            <p class="text-sm text-gray-600 mb-6 -mt-4">Use this to create a new Course category. Later, you
             can assign individual Lectures to this Course.</p>
-        <form action="<?= $actionUrl ?>" method="POST" enctype="multipart/form-data">
 
-            <fieldset>
-                <legend>Course Details</legend>
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-5 pb-2 border-b border-gray-100">Course Details</h3>
 
-                <div style="margin-bottom: 10px;">
-                    <label for="title">Course Title *</label>
-                    <input type="text" id="title" name="title" value="<?= $isEdit ? escCourse($course->getTitle()) : '' ?>"
-                        required placeholder="e.g. Introduction to PHP">
+                <div class="space-y-6">
+                    <div>
+                        <label for="title" class="block text-sm font-semibold text-gray-700 mb-1.5">Course Title *</label>
+                        <input type="text" id="title" name="title" value="<?= $isEdit ? escCourse($course->getTitle()) : '' ?>"
+                            required placeholder="e.g. Introduction to PHP" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none">
+                    </div>
+
+                    <div class="pt-2">
+                        <?php
+                        $editorName = 'description';
+                        $editorLabel = 'Description';
+                        $initialContent = $isEdit ? $course->getDescription() : '';
+                        require __DIR__ . '/../../../partials/_wysiwyg_editor.php';
+                        ?>
+                    </div>
+
+                    <div>
+                        <label for="status" class="block text-sm font-semibold text-gray-700 mb-1.5">Visibility Status</label>
+                        <select id="status" name="status" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none cursor-pointer">
+                            <option value="published" <?= $isEdit && $course->getStatus() === 'published' ? 'selected' : '' ?>>
+                                Active / Visible</option>
+                            <option value="draft" <?= $isEdit && $course->getStatus() === 'draft' ? 'selected' : '' ?>>Disabled /
+                                Hidden</option>
+                        </select>
+                    </div>
                 </div>
+            </div>
 
-                <div style="margin-bottom: 15px;">
-                    <?php
-                    $editorName = 'description';
-                    $editorLabel = 'Description';
-                    $initialContent = $isEdit ? $course->getDescription() : '';
-                    require __DIR__ . '/../../../partials/_wysiwyg_editor.php';
-                    ?>
-                </div>
-
-                <div style="margin-bottom: 10px;">
-                    <label for="status">Visibility Status</label>
-                    <select id="status" name="status">
-                        <option value="published" <?= $isEdit && $course->getStatus() === 'published' ? 'selected' : '' ?>>
-                            Active / Visible</option>
-                        <option value="draft" <?= $isEdit && $course->getStatus() === 'draft' ? 'selected' : '' ?>>Disabled /
-                            Hidden</option>
-                    </select>
-                </div>
-            </fieldset>
-
-            <div class="form-actions">
-                <a href="index.php?action=dashboard&page=courses" class="btn btn-secondary">Cancel / Go Back</a>
-                <button type="submit" class="btn btn-primary" style="flex: 1;">
+            <div class="flex items-center gap-4 pt-6 border-t border-gray-200 mt-8">
+                <a href="index.php?action=dashboard&page=courses" class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 hover:text-gray-900 focus:ring-4 focus:ring-gray-100 transition-all text-center">Cancel / Go Back</a>
+                <button type="submit" class="flex-1 px-6 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-200 transition-all text-center shadow-sm hover:shadow">
                     <?= $btnText ?>
                 </button>
             </div>

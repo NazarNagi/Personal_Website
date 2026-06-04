@@ -169,6 +169,12 @@ if ($fullName && $fullName !== 'John Doe') {
             align-items: flex-start;
             gap: 1.25rem;
             margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .update-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            border-color: #cbd5e1;
         }
 
         @media (max-width: 768px) {
@@ -195,7 +201,7 @@ if ($fullName && $fullName !== 'John Doe') {
         <!-- OVERVIEW CARDS -->
         <div class="overview-grid">
             <!-- Blog Card -->
-            <a href="/PHP/Personal_Website/public/index.php?url=<?= htmlspecialchars($username) ?>/blog"
+            <a href="/PHP/Personal_Website/public/index.php?url=<?= htmlspecialchars($username) ?>/blogs"
                 class="overview-card" style="text-decoration:none;">
                 <div class="overview-icon icon-blue">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -257,22 +263,78 @@ if ($fullName && $fullName !== 'John Doe') {
 
         <!-- LATEST UPDATES -->
         <h2 class="section-title">Latest Updates</h2>
-        <div class="update-card">
-            <div class="overview-icon icon-blue" style="margin-bottom:0; flex-shrink:0;">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                    stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-                </svg>
+        <?php
+        $latestUpdates = [];
+
+        if (isset($userId) && isset($pdo)) {
+            require_once __DIR__ . '/../../../Models/ModelsRepository/ProjectRepository.php';
+            require_once __DIR__ . '/../../../Models/ModelsRepository/BlogRepository.php';
+            require_once __DIR__ . '/../../../Models/ModelsRepository/PostRepository.php';
+
+            $projectRepo = new ProjectRepository($pdo);
+            $latestProjects = $projectRepo->findAllActive(3, 0, $userId);
+            foreach ($latestProjects as $project) {
+                $latestUpdates[] = [
+                    'type' => 'project',
+                    'title' => 'New Project: ' . htmlspecialchars($project->getName()),
+                    'description' => strip_tags(substr($project->getDescription(), 0, 120)) . '...',
+                    'date' => $project->getCreatedAt(),
+                    'url' => '/PHP/Personal_Website/public/index.php?action=project_show&id=' . $project->getProjectId(),
+                    'icon_class' => 'icon-green',
+                    'icon_svg' => '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" /></svg>'
+                ];
+            }
+
+            $blogRepo = new BlogRepository($pdo);
+            $postRepo = new PostRepository($pdo);
+            $userBlogs = $blogRepo->findPublishedByUser($userId);
+            foreach ($userBlogs as $blog) {
+                $posts = $postRepo->findPublishedByBlogId($blog->getBlogId(), 3, 0);
+                foreach ($posts as $post) {
+                    $latestUpdates[] = [
+                        'type' => 'post',
+                        'title' => 'New Blog Post: ' . htmlspecialchars($post->getTitle()),
+                        'description' => strip_tags(substr($post->getContent(), 0, 120)) . '...',
+                        'date' => $post->getPublishedAt(),
+                        'url' => '/PHP/Personal_Website/public/index.php?action=post_show&id=' . $post->getPostId(),
+                        'icon_class' => 'icon-blue',
+                        'icon_svg' => '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>'
+                    ];
+                }
+            }
+
+            usort($latestUpdates, function($a, $b) {
+                return strtotime($b['date']) - strtotime($a['date']);
+            });
+            $latestUpdates = array_slice($latestUpdates, 0, 3);
+        }
+        ?>
+
+        <?php if (!empty($latestUpdates)): ?>
+            <?php foreach ($latestUpdates as $update): ?>
+                <a href="<?= htmlspecialchars($update['url']) ?>" class="update-card" style="text-decoration:none; color:inherit;">
+                    <div class="overview-icon <?= $update['icon_class'] ?>" style="margin-bottom:0; flex-shrink:0;">
+                        <?= $update['icon_svg'] ?>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.05rem; font-weight: 600; color: var(--color-text-main); margin-bottom:0.25rem;">
+                            <?= $update['title'] ?></h3>
+                        <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-bottom: 0.5rem;">
+                            <?= $update['description'] ?></p>
+                        <div style="color: #94a3b8; font-size: 0.85rem;">
+                            <?php 
+                                $date = new DateTime($update['date']);
+                                echo $date->format('F j, Y'); 
+                            ?>
+                        </div>
+                    </div>
+                </a>
+            <?php endforeach; ?>
+        <?php else: ?>
+            <div class="update-card">
+                <p style="color: var(--color-text-muted); font-size: 0.95rem;">No recent updates available.</p>
             </div>
-            <div>
-                <h3 style="font-size: 1.05rem; font-weight: 600; color: var(--color-text-main); margin-bottom:0.25rem;">
-                    New Blog Post: Getting Started with React Router</h3>
-                <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-bottom: 0.5rem;">Learn how to set
-                    up routing in your React applications with this comprehensive guide.</p>
-                <div style="color: #94a3b8; font-size: 0.85rem;">2 days ago</div>
-            </div>
-        </div>
+        <?php endif; ?>
 
         <!-- CONTACT SECTION -->
         <h2 class="section-title" style="margin-top: 3rem;">Contact Me</h2>

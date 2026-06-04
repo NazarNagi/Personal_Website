@@ -34,117 +34,120 @@ function escPost($val)
     <!-- FontAwesome for standard icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <style>
-
 </head>
 
-<body style="padding: 40px; display: block;">
-    <div class="form-container">
-        <h2><?= $title ?></h2>
-        <form action="<?= $actionUrl ?>" method="POST" enctype="multipart/form-data">
+<body class="bg-gray-100 min-h-screen p-4 md:p-8 font-sans">
+    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        
+        <!-- Header -->
+        <div class="bg-gray-50 border-b border-gray-200 px-8 py-5">
+            <h2 class="text-2xl font-bold text-gray-800 m-0"><?= $title ?></h2>
+        </div>
+
+        <form action="<?= $actionUrl ?>" method="POST" enctype="multipart/form-data" class="p-8 space-y-10">
 
             <!-- Post Basics -->
-            <fieldset>
-                <legend>Post Details</legend>
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-5 pb-2 border-b border-gray-100">Post Details</h3>
 
-                <div style="margin-bottom: 10px;">
-                    <label for="blog_id">Select Blog category / Parent Blog *</label>
-                    <select id="blog_id" name="blog_id" required>
-                        <option value="">-- Select a Blog --</option>
-                        <?php foreach ($blogs as $b): ?>
-                            <option value="<?= $b->getBlogId() ?>" <?= ($isEdit && $post->getBlogId() == $b->getBlogId()) ? 'selected' : '' ?>>
-                                <?= escPost($b->getTitle()) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                <div class="space-y-6">
+                    <div>
+                        <label for="blog_id" class="block text-sm font-semibold text-gray-700 mb-1.5">Select Blog category / Parent Blog *</label>
+                        <select id="blog_id" name="blog_id" required class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none cursor-pointer">
+                            <option value="">-- Select a Blog --</option>
+                            <?php foreach ($blogs as $b): ?>
+                                <option value="<?= $b->getBlogId() ?>" <?= ($isEdit && $post->getBlogId() == $b->getBlogId()) ? 'selected' : '' ?>>
+                                    <?= escPost($b->getTitle()) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="title" class="block text-sm font-semibold text-gray-700 mb-1.5">Post Title *</label>
+                        <input type="text" id="title" name="title" value="<?= $isEdit ? escPost($post->getTitle()) : '' ?>" required class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none">
+                    </div>
+
+                    <div>
+                        <label for="slug" class="block text-sm font-semibold text-gray-700 mb-0.5">URL Slug (Optional)</label>
+                        <p class="text-xs text-gray-500 mb-2">Leave blank to auto-generate from title (e.g., my-first-post).</p>
+                        <input type="text" id="slug" name="slug" value="<?= $isEdit ? escPost($post->getSlug()) : '' ?>" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none font-mono text-sm">
+                    </div>
+
+                    <div class="pt-2">
+                        <?php
+                        $editorName = 'content';
+                        $editorLabel = 'Content *';
+                        $initialContent = $isEdit ? $post->getContent() : '';
+                        require __DIR__ . '/../../../partials/_wysiwyg_editor.php';
+                        ?>
+                    </div>
                 </div>
-
-                <div style="margin-bottom: 10px;">
-                    <label for="title">Post Title *</label>
-                    <input type="text" id="title" name="title" value="<?= $isEdit ? escPost($post->getTitle()) : '' ?>"
-                        required>
-                </div>
-
-                <div style="margin-bottom: 10px;">
-                    <label for="slug">URL Slug (Optional)</label>
-                    <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">Leave blank to
-                        auto-generate from title (e.g., my-first-post).</p>
-                    <input type="text" id="slug" name="slug" value="<?= $isEdit ? escPost($post->getSlug()) : '' ?>">
-                </div>
-
-                <?php
-                $editorName = 'content';
-                $editorLabel = 'Content *';
-                $initialContent = $isEdit ? $post->getContent() : '';
-                require __DIR__ . '/../../../partials/_wysiwyg_editor.php';
-                ?>
-
-
-
-            </fieldset>
+            </div>
 
             <!-- Status & Visibility -->
-            <fieldset>
-                <legend>Publishing Settings</legend>
-                <div style="display: flex; gap: 15px;">
-                    <div style="flex: 1;">
-                        <label for="publish_state">Publish State</label>
-                        <select id="publish_state" name="publish_state">
-                            <option value="draft" <?= $isEdit && $post->getPublishState() === 'draft' ? 'selected' : '' ?>>
-                                Draft</option>
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-5 pb-2 border-b border-gray-100">Publishing Settings</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label for="publish_state" class="block text-sm font-semibold text-gray-700 mb-1.5">Publish State</label>
+                        <select id="publish_state" name="publish_state" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none cursor-pointer">
+                            <option value="draft" <?= $isEdit && $post->getPublishState() === 'draft' ? 'selected' : '' ?>>Draft</option>
                             <option value="published" <?= $isEdit && $post->getPublishState() === 'published' ? 'selected' : '' ?>>Published</option>
                         </select>
                     </div>
-                    <div style="flex: 1;">
-                        <label for="post_status">Visibility Status</label>
-                        <select id="post_status" name="post_status">
-                            <option value="1" <?= $isEdit && $post->getPostStatus() == 1 ? 'selected' : '' ?>>Active /
-                                Visible</option>
-                            <option value="0" <?= $isEdit && $post->getPostStatus() == 0 ? 'selected' : '' ?>>Hidden /
-                                Archive</option>
+                    
+                    <div>
+                        <label for="post_status" class="block text-sm font-semibold text-gray-700 mb-1.5">Visibility Status</label>
+                        <select id="post_status" name="post_status" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none cursor-pointer">
+                            <option value="1" <?= $isEdit && $post->getPostStatus() == 1 ? 'selected' : '' ?>>Active / Visible</option>
+                            <option value="0" <?= $isEdit && $post->getPostStatus() == 0 ? 'selected' : '' ?>>Hidden / Archive</option>
                         </select>
                     </div>
-                    <div style="flex: 1;">
-                        <label for="published_at">Publish Date & Time</label>
+                    
+                    <div>
+                        <label for="published_at" class="block text-sm font-semibold text-gray-700 mb-1.5">Publish Date & Time</label>
                         <?php
                         $pubAt = '';
                         if ($isEdit && $post->getPublishedAt()) {
                             $pubAt = date('Y-m-d\TH:i', strtotime($post->getPublishedAt()));
                         }
                         ?>
-                        <input type="datetime-local" id="published_at" name="published_at" value="<?= $pubAt ?>">
+                        <input type="datetime-local" id="published_at" name="published_at" value="<?= $pubAt ?>" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none">
                     </div>
                 </div>
-            </fieldset>
+            </div>
 
             <!-- Media Uploads -->
-            <fieldset>
-                <legend>Media Uploads</legend>
-                <div style="margin-bottom: 15px;">
-                    <label for="featured_media">Featured Image</label>
-                    <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">This will be used as
-                        the main header image and thumbnail.</p>
-                    <input type="file" id="featured_media" name="featured_media" accept="image/*">
-                </div>
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-5 pb-2 border-b border-gray-100">Media Uploads</h3>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label for="featured_media" class="block text-sm font-semibold text-gray-700 mb-0.5">Featured Image</label>
+                        <p class="text-xs text-gray-500 mb-2">This will be used as the main header image and thumbnail.</p>
+                        <input type="file" id="featured_media" name="featured_media" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer border border-gray-300 rounded-lg bg-gray-50">
+                    </div>
 
-                <div>
-                    <label for="inline_images">Additional / Inline Images</label>
-                    <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">Upload extra images
-                        for the article body.</p>
-                    <input type="file" id="inline_images" name="inline_images[]" accept="image/*" multiple>
+                    <div>
+                        <label for="inline_images" class="block text-sm font-semibold text-gray-700 mb-0.5">Additional / Inline Images</label>
+                        <p class="text-xs text-gray-500 mb-2">Upload extra images for the article body.</p>
+                        <input type="file" id="inline_images" name="inline_images[]" accept="image/*" multiple class="w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer border border-gray-300 rounded-lg bg-gray-50">
+                    </div>
                 </div>
-            </fieldset>
+            </div>
 
-            <div class="form-actions">
-                <a href="index.php?action=dashboard&page=blogs" class="btn btn-secondary">Cancel / Go Back</a>
-                <button type="submit" class="btn btn-primary" style="flex: 1;">
+            <!-- Form Actions -->
+            <div class="flex items-center gap-4 pt-6 border-t border-gray-200 mt-8">
+                <a href="index.php?action=dashboard&page=blogs" class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 hover:text-gray-900 focus:ring-4 focus:ring-gray-100 transition-all text-center">
+                    Cancel / Go Back
+                </a>
+                <button type="submit" class="flex-1 px-6 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-200 transition-all text-center shadow-sm hover:shadow">
                     <?= $btnText ?>
                 </button>
             </div>
         </form>
     </div>
-
-
 </body>
-
 </html>

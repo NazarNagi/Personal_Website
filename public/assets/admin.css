@@ -221,3 +221,184 @@ textarea:focus {
 .btn-secondary:hover {
     background: #5a6268;
 }
+
+/* ==========================================================================
+   Modern Form Styles (Unified across all CRUDs)
+   ========================================================================== */
+
+.modern-body {
+    background-color: #f3f4f6;
+    min-height: 100vh;
+    padding: 1rem;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (min-width: 768px) {
+    .modern-body { padding: 2rem; }
+}
+
+.modern-card {
+    max-width: 56rem;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    border: 1px solid #e5e7eb;
+    overflow: hidden;
+}
+
+.modern-header {
+    background-color: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 1.25rem 2rem;
+}
+
+.modern-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0;
+}
+
+.modern-form {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.modern-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.modern-section-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-top: 0;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.modern-field {
+    margin-bottom: 0;
+}
+
+.modern-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.375rem;
+}
+
+.modern-help {
+    display: block;
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+}
+
+.modern-input {
+    width: 100%;
+    padding: 0.625rem 1rem;
+    background-color: #f9fafb;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    color: #111827;
+    outline: none;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 0.875rem;
+}
+
+.modern-input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
+.modern-input[type="file"] {
+    padding: 0.375rem;
+    cursor: pointer;
+}
+.modern-input[type="file"]::file-selector-button {
+    margin-right: 1rem;
+    padding: 0.625rem 1rem;
+    border-radius: 0.5rem;
+    border: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.modern-input[type="file"]::file-selector-button:hover {
+    background-color: #dbeafe;
+}
+
+.modern-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+@media (min-width: 768px) {
+    .modern-grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.modern-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 2rem;
+}
+
+.modern-btn-cancel {
+    padding: 0.625rem 1.5rem;
+    background-color: #ffffff;
+    border: 1px solid #d1d5db;
+    color: #374151;
+    font-weight: 500;
+    border-radius: 0.5rem;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.modern-btn-cancel:hover {
+    background-color: #f9fafb;
+    color: #111827;
+}
+.modern-btn-cancel:focus {
+    box-shadow: 0 0 0 4px rgba(243, 244, 246, 0.5);
+    outline: none;
+}
+
+.modern-btn-submit {
+    flex: 1;
+    padding: 0.625rem 1.5rem;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: 500;
+    border: none;
+    border-radius: 0.5rem;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+.modern-btn-submit:hover {
+    background-color: #1d4ed8;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+.modern-btn-submit:focus {
+    box-shadow: 0 0 0 4px rgba(191, 219, 254, 0.5);
+    outline: none;
+}
