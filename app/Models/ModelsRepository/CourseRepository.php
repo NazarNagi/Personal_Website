@@ -129,6 +129,10 @@ class CourseRepository
             ':status'      => $course->getStatus()
         ]);
 
+        if ($success) {
+            $course->setCourseId($this->pdo->lastInsertId());
+        }
+
         return $success;
     }
 

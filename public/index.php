@@ -334,8 +334,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 exit;
             } elseif ($subPage === '') {
                 require_once __DIR__ . '/../app/Models/ModelsRepository/ProfileRepository.php';
+                require_once __DIR__ . '/../app/Models/ModelsRepository/MediaRepository.php';
+                require_once __DIR__ . '/../app/Models/ModelsRepository/PivotRepository.php';
                 $profileRepo = new ProfileRepository($pdo);
                 $profile = $profileRepo->findByUserId($userId);
+
+                // Load profile photo if one has been uploaded
+                $profilePhoto = null;
+                if ($profile) {
+                    $mediaRepo    = new MediaRepository($pdo);
+                    $pivotRepo    = new PivotRepository($pdo);
+                    $profilePivots = $pivotRepo->listProfileMedia($profile->getId());
+                    foreach ($profilePivots as $pp) {
+                        if ($pp->getMediaRole() === 'profile_photo') {
+                            $profilePhoto = $mediaRepo->findById($pp->getMediaId());
+                            break;
+                        }
+                    }
+                }
 
                 $viewPath = __DIR__ . '/../app/Views/guest/LandingPage/index.php';
                 if (file_exists($viewPath)) {

@@ -193,10 +193,19 @@ if ($fullName && $fullName !== 'John Doe') {
     <main class="container">
         <!-- HERO SECTION -->
         <section class="hero-section">
-            <div class="hero-avatar"><?= htmlspecialchars($initials) ?></div>
+            <?php if (isset($profilePhoto) && $profilePhoto): ?>
+                <div class="hero-avatar" style="background: none; padding: 0; overflow: hidden;">
+                    <img src="/PHP/Personal_Website<?= htmlspecialchars($profilePhoto->getFileUrl()) ?>"
+                         alt="<?= htmlspecialchars($fullName) ?>"
+                         style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                </div>
+            <?php else: ?>
+                <div class="hero-avatar"><?= htmlspecialchars($initials) ?></div>
+            <?php endif; ?>
             <h1 class="hero-title"><?php echo $jobTitle; ?></h1>
             <p class="hero-bio"><?php echo $bio; ?></p>
         </section>
+
 
         <!-- OVERVIEW CARDS -->
         <div class="overview-grid">

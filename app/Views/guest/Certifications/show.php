@@ -20,11 +20,26 @@ $title = $certification->getName() . " | Certification";
 
         <div
             style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 3rem 2rem; text-align: center; margin-bottom: 4rem; box-shadow: var(--shadow-sm);">
-            <div style="font-size: 4rem; margin-bottom: 1.5rem;">🏆</div>
+            <?php if (!empty($certificateMedia)): ?>
+                <div
+                    style="margin-bottom: 3rem; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--color-border);">
+                    <?php if ($certificateMedia->getMediaType() === 'image'): ?>
+                        <img src="/PHP/Personal_Website<?php echo htmlspecialchars($certificateMedia->getFileUrl()); ?>"
+                            alt="Certificate" style="max-width: 100%; height: auto; display: block; margin: 0 auto;">
+                    <?php else: ?>
+                        <iframe src="/PHP/Personal_Website<?php echo htmlspecialchars($certificateMedia->getFileUrl()); ?>"
+                            width="100%" height="600px" style="border: none;"></iframe>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
             <h1 style="font-size: 2rem; font-weight: 700; color: var(--color-text-main); margin-bottom: 0.5rem;">
-                <?php echo htmlspecialchars($certification->getName()); ?></h1>
+                <?php echo htmlspecialchars($certification->getName()); ?>
+            </h1>
             <div style="font-size: 1.1rem; color: var(--color-primary); font-weight: 500; margin-bottom: 2.5rem;">
-                <?php echo htmlspecialchars($certification->getIssuingOrganization()); ?></div>
+                <?php echo htmlspecialchars($certification->getIssuingOrganization()); ?>
+            </div>
+
+
 
             <div
                 style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; text-align: left; margin-bottom: 3rem; background: var(--color-bg); padding: 2rem; border-radius: var(--radius-md);">

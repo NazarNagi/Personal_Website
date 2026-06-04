@@ -53,7 +53,22 @@ class UserSiteController
         }
 
         $user = $this->userRepository->findUserById($project->getUserId());
-        $projectMedia = []; // Fetch related media if implemented
+        $portfolioUsername = $user ? $user->getUsername() : '';
+        $projectCover = null;
+        $projectGallery = [];
+        if ($this->pivotRepository && $this->mediaRepository) {
+            $pivots = $this->pivotRepository->listProjectMedia($id);
+            foreach ($pivots as $pivot) {
+                $media = $this->mediaRepository->findById($pivot->getMediaId());
+                if ($media) {
+                    if ($pivot->getMediaRole() === 'main_cover') {
+                        $projectCover = $media;
+                    } elseif ($pivot->getMediaRole() === 'gallery') {
+                        $projectGallery[] = $media;
+                    }
+                }
+            }
+        }
 
         require_once __DIR__ . '/../../Views/guest/Projects/show.php';
     }
@@ -77,6 +92,20 @@ class UserSiteController
         }
 
         $user = $this->userRepository->findUserById($certification->getUserId());
+        $portfolioUsername = $user ? $user->getUsername() : '';
+
+        $certificateMedia = null;
+        if ($this->pivotRepository && $this->mediaRepository) {
+            $pivots = $this->pivotRepository->listCertificationMedia($id);
+            foreach ($pivots as $pivot) {
+                $media = $this->mediaRepository->findById($pivot->getMediaId());
+                if ($media) {
+                    $certificateMedia = $media;
+                    break;
+                }
+            }
+        }
+
         require_once __DIR__ . '/../../Views/guest/Certifications/show.php';
     }
 
@@ -166,7 +195,22 @@ class UserSiteController
         }
 
         $user = $this->userRepository->findUserById($course->getUserId());
+        $portfolioUsername = $user ? $user->getUsername() : '';
         $lectures = $this->lectureRepository->findByCourse($course->getCourseId());
+
+        $courseCover = null;
+        if ($this->pivotRepository && $this->mediaRepository) {
+            $pivots = $this->pivotRepository->listCourseMedia($id);
+            foreach ($pivots as $pivot) {
+                if ($pivot->getIsThumbnail() == 1) {
+                    $media = $this->mediaRepository->findById($pivot->getMediaId());
+                    if ($media) {
+                        $courseCover = $media;
+                        break;
+                    }
+                }
+            }
+        }
 
         require_once __DIR__ . '/../../Views/guest/Courses/show.php';
     }
@@ -181,6 +225,23 @@ class UserSiteController
         }
         $course = $this->courseRepository->findById($lecture->getCourseId());
         $user = $this->userRepository->findUserById($course->getUserId());
+        $portfolioUsername = $user ? $user->getUsername() : '';
+
+        $lectureVideo = null;
+        $lectureFiles = [];
+        if ($this->pivotRepository && $this->mediaRepository) {
+            $pivots = $this->pivotRepository->listLectureMedia($id);
+            foreach ($pivots as $pivot) {
+                $media = $this->mediaRepository->findById($pivot->getMediaId());
+                if ($media) {
+                    if ($pivot->getMediaRole() === 'lecture_video') {
+                        $lectureVideo = $media;
+                    } elseif ($pivot->getMediaRole() === 'lecture_file') {
+                        $lectureFiles[] = $media;
+                    }
+                }
+            }
+        }
 
         require_once __DIR__ . '/../../Views/guest/Courses/Lectures/show.php';
     }

@@ -35,6 +35,7 @@ class Pivot
     private $lecture_id;
     private $post_id;
     private $project_id;
+    private $profile_id;
     private $media_id;
     private $is_thumbnail;
     private $is_featured_image;
@@ -57,13 +58,15 @@ class Pivot
         $mention_context = null,
         $attached_at = null,
         $mentioned_at = null,
-        $blog_id = null
+        $blog_id = null,
+        $profile_id = null
     ) {
         $this->cert_id = $cert_id;
         $this->course_id = $course_id;
         $this->lecture_id = $lecture_id;
         $this->post_id = $post_id;
         $this->project_id = $project_id;
+        $this->profile_id = $profile_id;
         $this->media_id = $media_id;
         $this->is_thumbnail = (int) $is_thumbnail;
         $this->is_featured_image = (int) $is_featured_image;
@@ -109,6 +112,11 @@ class Pivot
         return new self(null, null, null, null, null, $media_id, 0, 0, $media_role, null, $attached_at, null, $blog_id);
     }
 
+    public static function fromProfileMedia($profile_id, $media_id, $media_role, $attached_at)
+    {
+        return new self(null, null, null, null, null, $media_id, 0, 0, $media_role, null, $attached_at, null, null, $profile_id);
+    }
+
     //IDs
     public function getCertId()
     {
@@ -143,6 +151,11 @@ class Pivot
     public function getBlogId()
     {
         return $this->blog_id;
+    }
+
+    public function getProfileId()
+    {
+        return $this->profile_id;
     }
 
 
@@ -210,6 +223,11 @@ class Pivot
     public function setBlogId($blog_id)
     {
         $this->blog_id = $blog_id;
+    }
+
+    public function setProfileId($profile_id)
+    {
+        $this->profile_id = $profile_id;
     }
 
     

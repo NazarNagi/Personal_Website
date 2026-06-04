@@ -6,10 +6,17 @@ require_once __DIR__ . '/../../Models/Course.php';
 class CourseService
 {
     private $courseRepository;
+    private $mediaService;
+    private $pivotRepository;
 
-    public function __construct(CourseRepository $courseRepository)
-    {
+    public function __construct(
+        CourseRepository $courseRepository,
+        $mediaService = null,
+        $pivotRepository = null
+    ) {
         $this->courseRepository = $courseRepository;
+        $this->mediaService = $mediaService;
+        $this->pivotRepository = $pivotRepository;
     }
 
     public function getCoursesByUser($userId)
@@ -31,7 +38,7 @@ class CourseService
         return $course;
     }
 
-    public function createCourse(array $data, $userId)
+    public function createCourse(array $data, array $files, $userId)
     {
         $sanitized = $this->validateCourseData($data);
 
@@ -51,10 +58,12 @@ class CourseService
             throw new RuntimeException('Failed to create course.');
         }
 
+        $this->handleCourseMediaUploads($course->getCourseId(), $files);
+
         return $course;
     }
 
-    public function updateCourse($courseId, array $data, $userId)
+    public function updateCourse($courseId, array $data, array $files, $userId)
     {
         $course = $this->getOwnedCourse((int)$courseId, (int)$userId);
         
@@ -75,6 +84,8 @@ class CourseService
             throw new RuntimeException('Failed to update course.');
         }
 
+        $this->handleCourseMediaUploads($courseId, $files);
+
         return $course;
     }
 
@@ -87,6 +98,25 @@ class CourseService
     public function deleteCourse($courseId, $userId)
     {
         return $this->disableCourse($courseId, $userId);
+    }
+
+    private function handleCourseMediaUploads($courseId, array $files)
+    {
+        if ($this->mediaService && $this->pivotRepository) {
+            if (!empty($files['course_cover']) && $files['course_cover']['error'] === UPLOAD_ERR_OK) {
+                $existingMedia = $this->pivotRepository->listCourseMedia($courseId);
+                foreach ($existingMedia as $m) {
+                    if ($m->getIsThumbnail() == 1) {
+                        $this->pivotRepository->detachMediaFromCourse($courseId, $m->getMediaId());
+                    }
+                }
+
+                $media = $this->mediaService->uploadMedia($files['course_cover']);
+                if ($media) {
+                    $this->pivotRepository->attachMediaToCourse($courseId, $media->getMediaId(), 1);
+                }
+            }
+        }
     }
 
     private function validateCourseData(array $data)

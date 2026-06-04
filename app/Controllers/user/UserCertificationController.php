@@ -84,9 +84,7 @@ class UserCertificationController
         }
 
         try {
-            $certification = $this->certificationService->createCertification($request, $userId);
-
-            // Media upload logic (if you want to attach certificate files later)
+            $certification = $this->certificationService->createCertification($request, $userId, $_FILES ?? []);
 
             header('Location: index.php?action=dashboard&page=certifications&success=' . urlencode('Certification created successfully.'));
             exit;
@@ -108,7 +106,7 @@ class UserCertificationController
         }
 
         try {
-            $certification = $this->certificationService->updateCertification($certId, $request, $userId);
+            $certification = $this->certificationService->updateCertification($certId, $request, $userId, $_FILES ?? []);
 
             header('Location: index.php?action=dashboard&page=certifications&success=' . urlencode('Certification updated successfully.'));
             exit;

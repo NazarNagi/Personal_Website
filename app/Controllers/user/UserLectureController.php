@@ -53,7 +53,7 @@ class UserLectureController
         }
 
         try {
-            $lecture = $this->lectureService->createLecture($request, $userId);
+            $lecture = $this->lectureService->createLecture($request, $_FILES, $userId);
             header('Location: index.php?action=dashboard&page=courses&success=' . urlencode('Lecture created successfully.'));
             exit;
         } catch (Exception $e) {
@@ -74,7 +74,7 @@ class UserLectureController
         }
 
         try {
-            $lecture = $this->lectureService->updateLecture($lectureId, $request, $userId);
+            $lecture = $this->lectureService->updateLecture($lectureId, $request, $_FILES, $userId);
             header('Location: index.php?action=dashboard&page=courses&success=' . urlencode('Lecture updated successfully.'));
             exit;
         } catch (Exception $e) {

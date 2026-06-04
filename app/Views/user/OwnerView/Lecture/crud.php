@@ -90,6 +90,18 @@ function escLecture($val)
                             <option value="0" <?= $isEdit && $lecture->getLectureStatus() == 0 ? 'selected' : '' ?>>Hidden / Archive</option>
                         </select>
                     </div>
+
+                    <div>
+                        <label for="lecture_video" class="block text-sm font-semibold text-gray-700 mb-1.5">Lecture Video (Optional)</label>
+                        <input type="file" id="lecture_video" name="lecture_video" accept="video/*" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none cursor-pointer">
+                        <p class="text-xs text-gray-500 mt-1">Leave blank to keep existing video, if any.</p>
+                    </div>
+
+                    <div>
+                        <label for="lecture_files" class="block text-sm font-semibold text-gray-700 mb-1.5">Supplementary Files (Optional, PDF/ZIP)</label>
+                        <input type="file" id="lecture_files" name="lecture_files[]" multiple accept=".pdf,.zip,.doc,.docx,.xls,.xlsx" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none cursor-pointer">
+                        <p class="text-xs text-gray-500 mt-1">Upload multiple files. Existing files will be replaced.</p>
+                    </div>
                 </div>
             </div>
 

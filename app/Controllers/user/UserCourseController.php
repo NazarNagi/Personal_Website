@@ -49,7 +49,7 @@ class UserCourseController
         }
 
         try {
-            $course = $this->courseService->createCourse($request, $userId);
+            $course = $this->courseService->createCourse($request, $_FILES, $userId);
             header('Location: index.php?action=dashboard&page=courses&success=' . urlencode('Course created successfully.'));
             exit;
         } catch (Exception $e) {
@@ -69,7 +69,7 @@ class UserCourseController
         }
 
         try {
-            $course = $this->courseService->updateCourse($courseId, $request, $userId);
+            $course = $this->courseService->updateCourse($courseId, $request, $_FILES, $userId);
             header('Location: index.php?action=dashboard&page=courses&success=' . urlencode('Course updated successfully.'));
             exit;
         } catch (Exception $e) {

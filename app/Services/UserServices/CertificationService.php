@@ -9,10 +9,14 @@ require_once __DIR__ . '/../../Models/Certification.php';
 class CertificationService
 {
     private $certificationRepository;
+    private $mediaService;
+    private $pivotRepository;
 
-    public function __construct(CertificationRepository $certificationRepository)
+    public function __construct(CertificationRepository $certificationRepository, MediaService $mediaService = null, PivotRepository $pivotRepository = null)
     {
         $this->certificationRepository = $certificationRepository;
+        $this->mediaService = $mediaService;
+        $this->pivotRepository = $pivotRepository;
     }
 
     public function getCertificationRepository()
@@ -78,7 +82,7 @@ class CertificationService
         return $cert;
     }
 
-    public function createCertification(array $data, $userId)
+    public function createCertification(array $data, $userId, array $files = [])
     {
         $sanitized = $this->validateCertificationData($data);
 
@@ -100,10 +104,12 @@ class CertificationService
             throw new RuntimeException('Unable to create certification.');
         }
 
+        $this->handleCertificationMediaUploads($cert->getCertId(), $files);
+
         return $cert;
     }
 
-    public function updateCertification($certId, array $data, $userId)
+    public function updateCertification($certId, array $data, $userId, array $files = [])
     {
         $cert = $this->getOwnedCertification((int) $certId, (int) $userId);
 
@@ -123,6 +129,8 @@ class CertificationService
         if (!$updated) {
             throw new RuntimeException('Unable to update certification.');
         }
+
+        $this->handleCertificationMediaUploads($certId, $files);
 
         return $cert;
     }
@@ -146,5 +154,24 @@ class CertificationService
     public function getCertificationsByUser($userId)
     {
         return $this->certificationRepository->findByUser($userId);
+    }
+
+    private function handleCertificationMediaUploads($certId, array $files)
+    {
+        if ($this->mediaService && $this->pivotRepository) {
+            if (!empty($files['certificate_file']) && $files['certificate_file']['error'] === UPLOAD_ERR_OK) {
+                $existingMedia = $this->pivotRepository->listCertificationMedia($certId);
+                foreach ($existingMedia as $m) {
+                    if ($m->getMediaRole() === 'certificate_file') {
+                        $this->pivotRepository->detachMediaFromCertification($certId, $m->getMediaId());
+                    }
+                }
+
+                $media = $this->mediaService->uploadMedia($files['certificate_file']);
+                if ($media) {
+                    $this->pivotRepository->attachMediaToCertification($certId, $media->getMediaId(), 'certificate_file');
+                }
+            }
+        }
     }
 }

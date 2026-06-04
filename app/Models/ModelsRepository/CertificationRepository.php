@@ -128,7 +128,12 @@ class CertificationRepository
             ':cert_url' => $cert->getCertUrl()
         ]);
 
-        return $success;
+        if ($success) {
+            $cert->setCertId($this->pdo->lastInsertId());
+            return true;
+        }
+
+        return false;
     }
 
     public function updateCertification($id, Certification $cert)

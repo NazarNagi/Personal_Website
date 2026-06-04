@@ -24,6 +24,12 @@
         </header>
 
         <div class="content-body">
+            <?php if (!empty($courseCover)): ?>
+                <div style="margin-bottom: 2rem; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--color-border);">
+                    <img src="/PHP/Personal_Website<?php echo htmlspecialchars($courseCover->getFileUrl()); ?>" alt="<?php echo htmlspecialchars($course->getTitle()); ?> Cover" style="width: 100%; height: auto; max-height: 400px; object-fit: cover; display: block;">
+                </div>
+            <?php endif; ?>
+
             <div style="margin-bottom: 3rem;">
                 <?php echo $course->getDescription(); ?>
             </div>
@@ -54,17 +60,6 @@
                                     echo htmlspecialchars(strlen($content) > 100 ? substr($content, 0, 97) . '...' : $content);
                                     ?>
                                 </div>
-                                <?php if ($lecture->getVideoUrl()): ?>
-                                    <div
-                                        style="font-size: 0.85rem; color: var(--color-primary); font-weight: 500; display: flex; align-items: center; gap: 0.25rem;">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
-                                            style="width: 1rem; height: 1rem;">
-                                            <path
-                                                d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
-                                        </svg>
-                                        Contains Video
-                                    </div>
-                                <?php endif; ?>
                             </a>
                         <?php endif; ?>
                     <?php endforeach; ?>

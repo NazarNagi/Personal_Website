@@ -14,12 +14,14 @@ class ProjectServices
     private $projectRepository;
     private $mediaRepository;
     private $pivotRepository;
+    private $mediaService;
 
-    public function __construct(ProjectRepository $projectRepository, MediaRepository $mediaRepository, PivotRepository $pivotRepository)
+    public function __construct(ProjectRepository $projectRepository, MediaRepository $mediaRepository, PivotRepository $pivotRepository, MediaService $mediaService = null)
     {
         $this->projectRepository = $projectRepository;
         $this->mediaRepository = $mediaRepository;
         $this->pivotRepository = $pivotRepository;
+        $this->mediaService = $mediaService;
     }
 
     public function getProjectRepository()
@@ -89,11 +91,8 @@ class ProjectServices
         return $project;
     }
 
-    public function createProject(array $data, $userId)
+    public function createProject(array $data, $userId, array $files = [])
     {
-        // Flow:
-
-        // Controller -> Service -> Repository -> Model
         // 1. Validate incoming data
         $sanitized = $this->validateProjectData($data);
 
@@ -114,14 +113,14 @@ class ProjectServices
             throw new RuntimeException('Unable to create project.');
         }
 
-        // 4. Optionally handle media uploads here (not implemented)
-        // If needed, you have $project->getProjectId() available now.
+        // 4. Handle media uploads
+        $this->handleProjectMediaUploads($project->getProjectId(), $files);
 
         // 5. Return created Project model
         return $project;
     }
 
-    public function updateProject($projectId, array $data, $userId)
+    public function updateProject($projectId, array $data, $userId, array $files = [])
     {
         // 1. Load existing Project and verify ownership
         $project = $this->getOwnedProject((int)$projectId, (int)$userId);
@@ -146,7 +145,8 @@ class ProjectServices
             throw new RuntimeException('Unable to update project.');
         }
 
-        // 5. Handle media updates if needed (not implemented)
+        // 5. Handle media updates
+        $this->handleProjectMediaUploads($projectId, $files);
 
         return $project;
     }
@@ -187,97 +187,41 @@ class ProjectServices
     }
 
     // Helpers for media processing
-    private function createMediaFromUpload($uploadedFile)
+    private function handleProjectMediaUploads($projectId, array $files)
     {
-        // Build Media model with correct constructor order: (file_url, file_name, media_type, file_size_bytes, media_id)
-        $media = new Media(
-            $uploadedFile['file_url'] ?? null,
-            $uploadedFile['file_name'] ?? null,
-            $uploadedFile['media_type'] ?? null,
-            $uploadedFile['file_size_bytes'] ?? null,
-            $uploadedFile['media_id'] ?? null
-        );
-
-        // Persist media and return inserted media_id
-        $createdId = $this->mediaRepository->createMedia($media);
-        if ($createdId === false) {
-            throw new RuntimeException('Failed to save uploaded media.');
-        }
-
-        return $createdId;
-    }
-
-    private function attachGalleryMedia($projectId, array $mediaIds, $userId)
-    {
-        // 1. Verify project ownership before modifying ties
-        $this->getOwnedProject($projectId, $userId);
-
-        $results = [
-            'attached' => 0,
-            'failed' => 0
-        ];
-
-        // 2. Attach each media ID using PivotRepository
-        foreach ($mediaIds as $mediaId) {
-            // Verify media exists? Usually implicit by DB constraint, 
-            // but you could add a findById on mediaRepo for safety.
-            try {
-                $success = $this->pivotRepository->attachMediaToProject($projectId, $mediaId, 'gallery');
-                if ($success) {
-                    $results['attached']++;
-                } else {
-                    $results['failed']++;
+        if ($this->mediaService && $this->pivotRepository) {
+            // Handle Main Cover
+            if (!empty($files['main_cover']) && $files['main_cover']['error'] === UPLOAD_ERR_OK) {
+                // Remove existing main cover if any
+                $existingMedia = $this->pivotRepository->listProjectMedia($projectId);
+                foreach ($existingMedia as $m) {
+                    if ($m->getMediaRole() === 'main_cover') {
+                        $this->pivotRepository->detachMediaFromProject($projectId, $m->getMediaId());
+                    }
                 }
-            } catch (Exception $e) {
-                // Ignore unique constraint violations (already attached)
-                // In production, log $e->getMessage()
-                $results['failed']++;
+
+                $media = $this->mediaService->uploadMedia($files['main_cover']);
+                if ($media) {
+                    $this->pivotRepository->attachMediaToProject($projectId, $media->getMediaId(), 'main_cover');
+                }
             }
-        }
 
-        return $results;
-    }
-
-    public function handleProjectMedia($projectId, array $files, $userId)
-    {
-        // Verify ownership 
-        $this->getOwnedProject($projectId, $userId);
-
-        // Define and create target directory if missing
-        $targetDir = __DIR__ . '/../../../public/uploads/projects/';
-        if (!is_dir($targetDir)) {
-            mkdir($targetDir, 0755, true);
-        }
-
-        foreach ($files as $file) {
-            // Check if upload was successful before doing anything
-            if (isset($file['error']) && $file['error'] === UPLOAD_ERR_OK) {
-
-                $fileName = $file['name'];
-                $extension = pathinfo($fileName, PATHINFO_EXTENSION);
-                $newName = uniqid() . '.' . $extension;
-                $targetPath = $targetDir . $newName;
-
-                // Move file from temporary location
-                if (move_uploaded_file($file['tmp_name'], $targetPath)) {
-
-                    // Construct data array matching createMediaFromUpload expectations
-                    $mediaData = [
-                        'file_url' => '/public/uploads/projects/' . $newName,
-                        'file_name' => $fileName,
-                        'media_type' => $file['type'] ?? null,
-                        'file_size_bytes' => $file['size'] ?? null
-                    ];
-
-                    // Create Media record in DB
-                    $mediaId = $this->createMediaFromUpload($mediaData);
-
-                    // Attach via pivot table
-                    if ($mediaId) {
-                        try {
-                            $this->pivotRepository->attachMediaToProject($projectId, $mediaId, 'gallery');
-                        } catch (Exception $e) {
-                            // Suppress unique constraint violations or log them
+            // Handle Gallery Images
+            if (!empty($files['gallery_images']) && is_array($files['gallery_images']['name'])) {
+                $count = count($files['gallery_images']['name']);
+                for ($i = 0; $i < $count; $i++) {
+                    if ($files['gallery_images']['error'][$i] === UPLOAD_ERR_OK) {
+                        $fileArray = [
+                            'name' => $files['gallery_images']['name'][$i],
+                            'type' => $files['gallery_images']['type'][$i],
+                            'tmp_name' => $files['gallery_images']['tmp_name'][$i],
+                            'error' => $files['gallery_images']['error'][$i],
+                            'size' => $files['gallery_images']['size'][$i]
+                        ];
+                        
+                        $media = $this->mediaService->uploadMedia($fileArray);
+                        if ($media) {
+                            $this->pivotRepository->attachMediaToProject($projectId, $media->getMediaId(), 'gallery');
                         }
                     }
                 }

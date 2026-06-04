@@ -62,14 +62,36 @@
             <?php require_once __DIR__ . '/dashboard_overview.php'; ?>
 
         <?php elseif ($page === 'profile'): ?>
+            <?php
+            // Load current profile photo once for use in both sidebar and form
+            $dashProfilePhoto = null;
+            if ($profile) {
+                $pdo_dash   = getDatabaseConnection();
+                $pivDash    = new PivotRepository($pdo_dash);
+                $mediaDash  = new MediaRepository($pdo_dash);
+                $dashPivots = $pivDash->listProfileMedia($profile->getId());
+                foreach ($dashPivots as $dp) {
+                    if ($dp->getMediaRole() === 'profile_photo') {
+                        $dashProfilePhoto = $mediaDash->findById($dp->getMediaId());
+                        break;
+                    }
+                }
+            }
+            ?>
             <div style="display: flex; gap: 20px; flex-wrap: wrap;">
                 <!-- Profile Summary -->
                 <div
                     style="flex: 1; min-width: 250px; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-align: center;">
-                    <div
-                        style="width: 100px; height: 100px; background: #007BFF; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5em; font-weight: bold; margin: 0 auto 20px;">
-                        <?= strtoupper(substr($_SESSION['username'] ?? 'U', 0, 1)) ?>
-                    </div>
+                    <?php if ($dashProfilePhoto): ?>
+                        <img src="/PHP/Personal_Website<?= htmlspecialchars($dashProfilePhoto->getFileUrl()) ?>"
+                             alt="Profile Photo"
+                             style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin: 0 auto 20px; display: block; border: 3px solid #007BFF; box-shadow: 0 4px 12px rgba(0,123,255,0.2);">
+                    <?php else: ?>
+                        <div
+                            style="width: 100px; height: 100px; background: #007BFF; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5em; font-weight: bold; margin: 0 auto 20px;">
+                            <?= strtoupper(substr($_SESSION['username'] ?? 'U', 0, 1)) ?>
+                        </div>
+                    <?php endif; ?>
                     <h2 style="margin: 0 0 10px 0;"><?= htmlspecialchars($_SESSION['username'] ?? 'Admin') ?></h2>
                     <p style="color: #6c757d; margin: 0 0 20px 0;">System Administrator</p>
                     <span class="status status-active" style="padding: 8px 15px;">Account Active</span>
@@ -81,7 +103,7 @@
                     <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
                         <h3 style="margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px;">
                             Portfolio Profile Settings</h3>
-                        <form action="index.php?action=store_profile" method="POST">
+                        <form action="index.php?action=store_profile" method="POST" enctype="multipart/form-data">
                             <div style="margin-bottom: 20px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Professional Title</label>
                                 <input type="text" name="title" value="<?= $profile ? htmlspecialchars($profile->getTitle() ?? '') : '' ?>"
@@ -102,9 +124,23 @@
                                     placeholder="e.g. hello@example.com"
                                     style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;" required>
                             </div>
+                            <div style="margin-bottom: 25px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Profile Photo</label>
+                                <?php if ($dashProfilePhoto): ?>
+                                    <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 15px;">
+                                        <img src="/PHP/Personal_Website<?= htmlspecialchars($dashProfilePhoto->getFileUrl()) ?>" alt="Current Profile Photo"
+                                            style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid #007BFF;">
+                                        <span style="color: #6c757d; font-size: 0.9rem;">Current photo — upload a new one to replace it.</span>
+                                    </div>
+                                <?php endif; ?>
+                                <input type="file" name="profile_photo" accept="image/*"
+                                    style="width: 100%; padding: 10px; border: 1px dashed #ccc; border-radius: 4px; box-sizing: border-box;">
+                                <small style="color: #6c757d;">Accepted: JPG, PNG, GIF, WebP. Max 10 MB.</small>
+                            </div>
                             <button type="submit" class="btn btn-primary">Save Profile Info</button>
                         </form>
                     </div>
+
 
                     <!-- Update Account Info -->
                     <div

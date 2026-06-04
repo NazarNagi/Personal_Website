@@ -8,11 +8,19 @@ class LectureService
 {
     private $lectureRepository;
     private $courseRepository;
+    private $mediaService;
+    private $pivotRepository;
 
-    public function __construct(LectureRepository $lectureRepository, CourseRepository $courseRepository)
-    {
+    public function __construct(
+        LectureRepository $lectureRepository,
+        CourseRepository $courseRepository,
+        $mediaService = null,
+        $pivotRepository = null
+    ) {
         $this->lectureRepository = $lectureRepository;
         $this->courseRepository = $courseRepository;
+        $this->mediaService = $mediaService;
+        $this->pivotRepository = $pivotRepository;
     }
 
     public function getLecturesByCourse($courseId)
@@ -40,7 +48,7 @@ class LectureService
         return $lecture;
     }
 
-    public function createLecture(array $data, $userId)
+    public function createLecture(array $data, array $files, $userId)
     {
         $sanitized = $this->validateLectureData($data, $userId);
 
@@ -61,10 +69,12 @@ class LectureService
             throw new RuntimeException('Failed to create lecture.');
         }
 
+        $this->handleLectureMediaUploads($lecture->getLectureId(), $files);
+
         return $lecture;
     }
 
-    public function updateLecture($lectureId, array $data, $userId)
+    public function updateLecture($lectureId, array $data, array $files, $userId)
     {
         $lecture = $this->getOwnedLecture((int)$lectureId, (int)$userId);
         
@@ -85,6 +95,8 @@ class LectureService
             throw new RuntimeException('Failed to update lecture.');
         }
 
+        $this->handleLectureMediaUploads($lectureId, $files);
+
         return $lecture;
     }
 
@@ -94,6 +106,65 @@ class LectureService
     {
         $this->getOwnedLecture((int)$lectureId, (int)$userId);
         return $this->lectureRepository->softDeleteLecture($lectureId);
+    }
+
+    private function handleLectureMediaUploads($lectureId, array $files)
+    {
+        if ($this->mediaService && $this->pivotRepository) {
+            // Handle Video
+            if (!empty($files['lecture_video']) && $files['lecture_video']['error'] === UPLOAD_ERR_OK) {
+                // Remove existing video
+                $existingMedia = $this->pivotRepository->listLectureMedia($lectureId);
+                foreach ($existingMedia as $m) {
+                    if ($m->getMediaRole() === 'lecture_video') {
+                        $this->pivotRepository->detachMediaFromLecture($lectureId, $m->getMediaId());
+                    }
+                }
+
+                $media = $this->mediaService->uploadMedia($files['lecture_video']);
+                if ($media) {
+                    $this->pivotRepository->attachMediaToLecture($lectureId, $media->getMediaId(), 'lecture_video');
+                }
+            }
+
+            // Handle Files (multiple)
+            if (!empty($files['lecture_files'])) {
+                $fileCount = count($files['lecture_files']['name']);
+                $hasValidUpload = false;
+                for ($i = 0; $i < $fileCount; $i++) {
+                    if ($files['lecture_files']['error'][$i] === UPLOAD_ERR_OK) {
+                        $hasValidUpload = true;
+                        break;
+                    }
+                }
+
+                if ($hasValidUpload) {
+                    // Remove existing files
+                    $existingMedia = $this->pivotRepository->listLectureMedia($lectureId);
+                    foreach ($existingMedia as $m) {
+                        if ($m->getMediaRole() === 'lecture_file') {
+                            $this->pivotRepository->detachMediaFromLecture($lectureId, $m->getMediaId());
+                        }
+                    }
+
+                    for ($i = 0; $i < $fileCount; $i++) {
+                        if ($files['lecture_files']['error'][$i] === UPLOAD_ERR_OK) {
+                            $singleFile = [
+                                'name' => $files['lecture_files']['name'][$i],
+                                'type' => $files['lecture_files']['type'][$i],
+                                'tmp_name' => $files['lecture_files']['tmp_name'][$i],
+                                'error' => $files['lecture_files']['error'][$i],
+                                'size' => $files['lecture_files']['size'][$i],
+                            ];
+                            $media = $this->mediaService->uploadMedia($singleFile);
+                            if ($media) {
+                                $this->pivotRepository->attachMediaToLecture($lectureId, $media->getMediaId(), 'lecture_file');
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private function validateLectureData(array $data, $userId)

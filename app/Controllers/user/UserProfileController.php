@@ -20,7 +20,7 @@ class UserProfileController
         }
 
         try {
-            $this->profileService->saveProfile($user_id, $postData);
+            $this->profileService->saveProfile($user_id, $postData, $_FILES);
             header('Location: index.php?action=dashboard&page=profile&success=' . urlencode('Profile updated successfully!'));
             exit;
         } catch (Exception $e) {

@@ -112,10 +112,14 @@ function createUserProjectController()
         require_once __DIR__ . '/app/Services/UserServices/ProjectServices.php';
         require_once __DIR__ . '/app/Controllers/user/UserProjectController.php';
 
+        require_once __DIR__ . '/app/Services/UserServices/MediaService.php';
+        
         $projectRepository = new ProjectRepository($pdo);
         $mediaRepository = new MediaRepository($pdo);
         $pivotRepository = new PivotRepository($pdo);
-        $projectServices = new ProjectServices($projectRepository, $mediaRepository, $pivotRepository);
+        $mediaService = new MediaService($mediaRepository);
+        
+        $projectServices = new ProjectServices($projectRepository, $mediaRepository, $pivotRepository, $mediaService);
         return new UserProjectController($projectServices);
     } catch (Throwable $e) {
         throw new RuntimeException('Application bootstrap failed for UserProjectController.', 0, $e);
@@ -128,11 +132,17 @@ function createUserCertificationController()
         $pdo = getDatabaseConnection();
 
         require_once __DIR__ . '/app/Models/ModelsRepository/CertificationRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/MediaRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/PivotRepository.php';
+        require_once __DIR__ . '/app/Services/UserServices/MediaService.php';
         require_once __DIR__ . '/app/Services/UserServices/CertificationService.php';
         require_once __DIR__ . '/app/Controllers/user/UserCertificationController.php';
 
         $certificationRepository = new CertificationRepository($pdo);
-        $certificationService = new CertificationService($certificationRepository);
+        $mediaRepository = new MediaRepository($pdo);
+        $pivotRepository = new PivotRepository($pdo);
+        $mediaService = new MediaService($mediaRepository);
+        $certificationService = new CertificationService($certificationRepository, $mediaService, $pivotRepository);
 
         return new UserCertificationController($certificationService);
     } catch (Throwable $e) {
@@ -196,11 +206,18 @@ function createUserCourseController()
         $pdo = getDatabaseConnection();
 
         require_once __DIR__ . '/app/Models/ModelsRepository/CourseRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/MediaRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/PivotRepository.php';
         require_once __DIR__ . '/app/Services/UserServices/CourseService.php';
+        require_once __DIR__ . '/app/Services/UserServices/MediaService.php';
         require_once __DIR__ . '/app/Controllers/user/UserCourseController.php';
 
         $courseRepository = new CourseRepository($pdo);
-        $courseService = new CourseService($courseRepository);
+        $mediaRepository = new MediaRepository($pdo);
+        $pivotRepository = new PivotRepository($pdo);
+        $mediaService = new MediaService($mediaRepository);
+
+        $courseService = new CourseService($courseRepository, $mediaService, $pivotRepository);
 
         return new UserCourseController($courseService);
     } catch (Throwable $e) {
@@ -215,12 +232,19 @@ function createUserLectureController()
 
         require_once __DIR__ . '/app/Models/ModelsRepository/CourseRepository.php';
         require_once __DIR__ . '/app/Models/ModelsRepository/LectureRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/MediaRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/PivotRepository.php';
         require_once __DIR__ . '/app/Services/UserServices/LectureService.php';
+        require_once __DIR__ . '/app/Services/UserServices/MediaService.php';
         require_once __DIR__ . '/app/Controllers/user/UserLectureController.php';
 
         $courseRepository = new CourseRepository($pdo);
         $lectureRepository = new LectureRepository($pdo);
-        $lectureService = new LectureService($lectureRepository, $courseRepository);
+        $mediaRepository = new MediaRepository($pdo);
+        $pivotRepository = new PivotRepository($pdo);
+        $mediaService = new MediaService($mediaRepository);
+
+        $lectureService = new LectureService($lectureRepository, $courseRepository, $mediaService, $pivotRepository);
 
         return new UserLectureController($lectureService);
     } catch (Throwable $e) {
@@ -252,11 +276,17 @@ function createUserProfileController()
         $pdo = getDatabaseConnection();
 
         require_once __DIR__ . '/app/Models/ModelsRepository/ProfileRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/MediaRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/PivotRepository.php';
+        require_once __DIR__ . '/app/Services/UserServices/MediaService.php';
         require_once __DIR__ . '/app/Services/UserServices/ProfileService.php';
         require_once __DIR__ . '/app/Controllers/user/UserProfileController.php';
 
         $profileRepository = new ProfileRepository($pdo);
-        $profileService = new ProfileService($profileRepository);
+        $mediaRepository   = new MediaRepository($pdo);
+        $pivotRepository   = new PivotRepository($pdo);
+        $mediaService      = new MediaService($mediaRepository);
+        $profileService    = new ProfileService($profileRepository, $mediaService, $pivotRepository);
 
         return new UserProfileController($profileService);
     } catch (Throwable $e) {
@@ -313,6 +343,7 @@ function createDashboardController()
         require_once __DIR__ . '/app/Models/ModelsRepository/CourseRepository.php';
         require_once __DIR__ . '/app/Models/ModelsRepository/LectureRepository.php';
         require_once __DIR__ . '/app/Models/ModelsRepository/MediaRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/PivotRepository.php';
         require_once __DIR__ . '/app/Models/ModelsRepository/ContactMessageRepository.php';
         require_once __DIR__ . '/app/Models/ModelsRepository/ProfileRepository.php';
         require_once __DIR__ . '/app/Controllers/user/DashboardController.php';

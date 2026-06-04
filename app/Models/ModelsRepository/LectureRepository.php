@@ -116,6 +116,10 @@ class LectureRepository
             ':lecture_status' => $lecture->getLectureStatus()
         ]);
 
+        if ($success) {
+            $lecture->setLectureId($this->pdo->lastInsertId());
+        }
+
         return $success;
     }
 

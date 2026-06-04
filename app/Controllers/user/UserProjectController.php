@@ -101,17 +101,7 @@ class UserProjectController
 
         try {
             $data = $this->validate($request);
-            $project = $this->projectServices->createProject($data, $userId);
-            
-            // Re-array the $_FILES to handle single vs multiple easily if necessary
-            // Or pass directly to Service if form matches expectations
-            if (!empty($_FILES)) {
-                
-                // Assuming your form has a file input named something like "gallery" or multiple inputs
-                // For this example, we pass the whole $_FILES array and let the service process it.
-                // You might need to adjust what exactly you pass depending on your HTML form naming.
-                $this->projectServices->handleProjectMedia($project->getProjectId(), $_FILES, $userId);
-            }
+            $project = $this->projectServices->createProject($data, $userId, $_FILES ?? []);
 
             header('Location: index.php?action=dashboard&page=projects&success=' . urlencode('Project created successfully.'));
             exit;
@@ -138,11 +128,7 @@ class UserProjectController
 
         try {
             $data = $this->validate($request);
-            $project = $this->projectServices->updateProject($projectId, $data, $userId);
-
-            if (!empty($_FILES)) {
-                $this->projectServices->handleProjectMedia($projectId, $_FILES, $userId);
-            }
+            $project = $this->projectServices->updateProject($projectId, $data, $userId, $_FILES ?? []);
 
             header('Location: index.php?action=dashboard&page=projects&success=' . urlencode('Project updated successfully.'));
             exit;
