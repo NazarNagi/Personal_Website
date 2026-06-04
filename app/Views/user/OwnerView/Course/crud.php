@@ -33,10 +33,13 @@ function escCourse($val)
                         required placeholder="e.g. Introduction to PHP">
                 </div>
 
-                <div style="margin-bottom: 10px;">
-                    <label for="description">Description</label>
-                    <textarea id="description" name="description" rows="4"
-                        placeholder="What will students learn?"><?= $isEdit ? escCourse($course->getDescription()) : '' ?></textarea>
+                <div style="margin-bottom: 15px;">
+                    <?php
+                    $editorName = 'description';
+                    $editorLabel = 'Description';
+                    $initialContent = $isEdit ? $course->getDescription() : '';
+                    require __DIR__ . '/../../../partials/_wysiwyg_editor.php';
+                    ?>
                 </div>
 
                 <div style="margin-bottom: 10px;">

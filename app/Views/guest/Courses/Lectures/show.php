@@ -34,7 +34,7 @@
             <?php endif; ?>
 
             <div>
-                <?php echo nl2br(htmlspecialchars($lecture->getContent())); ?>
+                <?php echo $lecture->getContent(); ?>
             </div>
         </div>
     </main>

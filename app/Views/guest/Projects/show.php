@@ -54,7 +54,7 @@ if (!function_exists('assetUrl')) {
             <?php endif; ?>
 
             <div>
-                <?= nl2br(htmlspecialchars($project->getDescription() ?? 'No description provided.')) ?>
+                <?= $project->getDescription() ?? 'No description provided.' ?>
             </div>
 
             <?php if ($project->getLiveUrl() || $project->getRepositoryUrl()): ?>

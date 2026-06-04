@@ -45,7 +45,7 @@ $gradientClasses = ['bg-gradient-blue', 'bg-gradient-purple', 'bg-gradient-orang
                             <h2 class="card-title"><?php echo htmlspecialchars($project->getName()); ?></h2>
                             <p class="card-desc">
                                 <?php 
-                                $desc = $project->getDescription(); 
+                                $desc = strip_tags($project->getDescription()); 
                                 echo htmlspecialchars(strlen($desc) > 120 ? substr($desc, 0, 117) . '...' : $desc); 
                                 ?>
                             </p>

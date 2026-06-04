@@ -53,7 +53,7 @@ $difficultyLevels = ['Beginner', 'Intermediate', 'Advanced'];
                             <h2 class="card-title"><?php echo htmlspecialchars($course->getTitle()); ?></h2>
                             <p class="card-desc">
                                 <?php 
-                                $desc = $course->getDescription(); 
+                                $desc = strip_tags($course->getDescription()); 
                                 echo htmlspecialchars(strlen($desc) > 120 ? substr($desc, 0, 117) . '...' : $desc); 
                                 ?>
                             </p>

@@ -89,10 +89,12 @@
                                     style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;" required>
                             </div>
                             <div style="margin-bottom: 20px;">
-                                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">About Me</label>
-                                <textarea name="about_info" rows="4"
-                                    placeholder="Tell visitors about yourself..."
-                                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;" required><?= $profile ? htmlspecialchars($profile->getAboutInfo() ?? '') : '' ?></textarea>
+                                <?php
+                                $editorName = 'about_info';
+                                $editorLabel = 'About Me';
+                                $initialContent = $profile ? $profile->getAboutInfo() : '';
+                                require __DIR__ . '/../../partials/_wysiwyg_editor.php';
+                                ?>
                             </div>
                             <div style="margin-bottom: 25px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Public Contact Email</label>

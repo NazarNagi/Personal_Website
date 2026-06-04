@@ -27,7 +27,7 @@ if (!function_exists('assetUrl')) {
         <header class="hero-header">
             <h1 class="hero-title"><?php echo htmlspecialchars($blog->getTitle()); ?></h1>
             <div style="font-size: 1.125rem; color: var(--color-text-muted); line-height: 1.6; margin-top: 1rem;">
-                <?php echo nl2br(htmlspecialchars($blog->getDescription())); ?>
+                <?php echo $blog->getDescription(); ?>
             </div>
         </header>
 
@@ -43,7 +43,8 @@ if (!function_exists('assetUrl')) {
                         onmouseover="this.style.boxShadow='var(--shadow-md)'; this.style.transform='translateY(-2px)';"
                         onmouseout="this.style.boxShadow='var(--shadow-sm)'; this.style.transform='none';">
                         <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--color-text-main); margin-bottom: 0.75rem;">
-                            <?php echo htmlspecialchars($post->getTitle()); ?></h2>
+                            <?php echo htmlspecialchars($post->getTitle()); ?>
+                        </h2>
                         <div
                             style="color: var(--color-text-muted); line-height: 1.6; margin-bottom: 1.5rem; font-size: 1.05rem;">
                             <?php

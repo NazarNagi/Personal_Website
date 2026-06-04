@@ -46,6 +46,31 @@ class PostRepository
 
         return $this->mapRowToPost($result);
     }
+    public function findPublishedByBlogId($blogId, $limit, $offset)
+    {
+        $sql = 'SELECT * FROM post 
+                WHERE blog_id = :blog_id
+                AND publish_state = "published"
+                AND post_status = 1 
+                AND deleted_at IS NULL
+                ORDER BY published_at DESC
+                LIMIT :limit OFFSET :offset';
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->bindValue(':blog_id', $blogId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', (int) $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', (int) $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $posts = [];
+        foreach ($results as $row) {
+            $posts[] = $this->mapRowToPost($row);
+        }
+
+        return $posts;
+    }
 
     public function findBySlug($slug)
     {
@@ -75,8 +100,8 @@ class PostRepository
                 LIMIT :limit OFFSET :offset';
         $stmt = $this->pdo->prepare($sql);
 
-        $stmt->bindValue(':limit', (int)$limit, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', (int) $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', (int) $offset, PDO::PARAM_INT);
         $stmt->execute();
 
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -103,8 +128,8 @@ class PostRepository
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
-        $stmt->bindValue(':limit', (int)$limit, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', (int) $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', (int) $offset, PDO::PARAM_INT);
         $stmt->execute();
 
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -127,8 +152,8 @@ class PostRepository
         $stmt = $this->pdo->prepare($sql);
 
         $stmt->bindValue(':blog_id', $blogId, PDO::PARAM_INT);
-        $stmt->bindValue(':limit', (int)$limit, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', (int) $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', (int) $offset, PDO::PARAM_INT);
         $stmt->execute();
 
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -150,12 +175,12 @@ class PostRepository
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
-            ':blog_id'       => $post->getBlogId(),
-            ':title'         => $post->getTitle(),
-            ':slug'          => $post->getSlug(),
-            ':content'       => $post->getContent(),
+            ':blog_id' => $post->getBlogId(),
+            ':title' => $post->getTitle(),
+            ':slug' => $post->getSlug(),
+            ':content' => $post->getContent(),
             ':publish_state' => $post->getPublishState(),
-            ':published_at'  => $post->getPublishedAt()
+            ':published_at' => $post->getPublishedAt()
         ]);
 
         return $success;
@@ -178,14 +203,14 @@ class PostRepository
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
-            ':post_id'       => $id,
-            ':blog_id'       => $post->getBlogId(),
-            ':title'         => $post->getTitle(),
-            ':slug'          => $post->getSlug(),
-            ':content'       => $post->getContent(),
+            ':post_id' => $id,
+            ':blog_id' => $post->getBlogId(),
+            ':title' => $post->getTitle(),
+            ':slug' => $post->getSlug(),
+            ':content' => $post->getContent(),
             ':publish_state' => $post->getPublishState(),
-            ':published_at'  => $post->getPublishedAt(),
-            ':status'        => $post->getPostStatus()
+            ':published_at' => $post->getPublishedAt(),
+            ':status' => $post->getPostStatus()
         ]);
 
         return $success;
@@ -201,7 +226,7 @@ class PostRepository
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([
-            ':post_id'      => $id,
+            ':post_id' => $id,
             ':published_at' => $publishedAt
         ]);
     }
@@ -248,7 +273,7 @@ class PostRepository
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([
-            ':post_id'    => $id,
+            ':post_id' => $id,
             ':deleted_at' => date('Y-m-d H:i:s')
         ]);
     }
@@ -297,8 +322,8 @@ class PostRepository
                 ORDER BY created_at DESC 
                 LIMIT :limit OFFSET :offset';
         $stmt = $this->pdo->prepare($sql);
-        $stmt->bindValue(':limit', (int)$limit, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', (int) $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', (int) $offset, PDO::PARAM_INT);
         $stmt->execute();
 
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);

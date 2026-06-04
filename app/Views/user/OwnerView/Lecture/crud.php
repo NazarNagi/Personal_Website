@@ -62,9 +62,13 @@ function escLecture($val)
                         value="<?= $isEdit ? (int) $lecture->getOrderIndex() : '0' ?>" style="width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;">
                 </div>
 
-                <div style="margin-bottom: 0;">
-                    <label for="content">Content</label>
-                    <textarea id="content" name="content" rows="12" style="font-family: monospace;"><?= $isEdit ? escLecture($lecture->getContent()) : '' ?></textarea>
+                <div style="margin-bottom: 15px;">
+                    <?php
+                    $editorName = 'content';
+                    $editorLabel = 'Content';
+                    $initialContent = $isEdit ? $lecture->getContent() : '';
+                    require __DIR__ . '/../../../partials/_wysiwyg_editor.php';
+                    ?>
                 </div>
             </fieldset>
 

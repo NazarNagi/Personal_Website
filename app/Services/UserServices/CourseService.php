@@ -98,7 +98,7 @@ class CourseService
         }
 
         $sanitized['title'] = trim(strip_tags($data['title']));
-        $sanitized['description'] = isset($data['description']) ? trim(strip_tags($data['description'])) : null;
+        $sanitized['description'] = isset($data['description']) ? trim($data['description']) : null;
 
         if (!empty($data['course_id'])) {
             $course = $this->courseRepository->findById((int)$data['course_id']);

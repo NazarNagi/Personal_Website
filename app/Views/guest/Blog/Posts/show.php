@@ -33,7 +33,7 @@ if (!function_exists('assetUrl')) {
         </header>
 
         <article class="content-body">
-            <?php echo nl2br(htmlspecialchars($post->getContent())); ?>
+            <?php echo $post->getContent(); ?>
         </article>
     </main>
 

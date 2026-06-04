@@ -4,7 +4,7 @@ $urlParts = explode('/', $url);
 $username = $urlParts[0];
 $fullName = isset($user) && $user ? htmlspecialchars($user->getUsername()) : 'John Doe';
 $jobTitle = (isset($profile) && $profile && $profile->getTitle()) ? htmlspecialchars($profile->getTitle()) : 'Welcome to My Portfolio';
-$bio = (isset($profile) && $profile && $profile->getAboutInfo()) ? htmlspecialchars($profile->getAboutInfo()) : "Full-stack developer passionate about building modern web applications.\nExplore my blog, projects, and certifications.";
+$bio = (isset($profile) && $profile && $profile->getAboutInfo()) ? $profile->getAboutInfo() : "Full-stack developer passionate about building modern web applications.\nExplore my blog, projects, and certifications.";
 
 if (!function_exists('assetUrl')) {
     function assetUrl($path)
@@ -189,7 +189,7 @@ if ($fullName && $fullName !== 'John Doe') {
         <section class="hero-section">
             <div class="hero-avatar"><?= htmlspecialchars($initials) ?></div>
             <h1 class="hero-title"><?php echo $jobTitle; ?></h1>
-            <p class="hero-bio"><?php echo nl2br($bio); ?></p>
+            <p class="hero-bio"><?php echo $bio; ?></p>
         </section>
 
         <!-- OVERVIEW CARDS -->

@@ -30,9 +30,13 @@ function escProject($val)
                 <input type="text" id="name" name="name" value="<?= $isEdit ? escProject($project->getName()) : '' ?>" required>
             </div>
 
-            <div style="margin-bottom: 10px;">
-                <label for="description">Description</label>
-                <textarea id="description" name="description" rows="5"><?= $isEdit ? escProject($project->getDescription()) : '' ?></textarea>
+            <div style="margin-bottom: 15px;">
+                <?php
+                $editorName = 'description';
+                $editorLabel = 'Description';
+                $initialContent = $isEdit ? $project->getDescription() : '';
+                require __DIR__ . '/../../../partials/_wysiwyg_editor.php';
+                ?>
             </div>
 
             <div style="margin-bottom: 10px;">

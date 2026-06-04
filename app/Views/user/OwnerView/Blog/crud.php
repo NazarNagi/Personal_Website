@@ -34,10 +34,13 @@ function escBlog($val)
                         required placeholder="e.g. Tech Updates, Personal Diary">
                 </div>
 
-                <div style="margin-bottom: 10px;">
-                    <label for="description">Description</label>
-                    <textarea id="description" name="description" rows="4"
-                        placeholder="What is this blog feed about?"><?= $isEdit ? escBlog($blog->getDescription()) : '' ?></textarea>
+                <div style="margin-bottom: 15px;">
+                    <?php
+                    $editorName = 'description';
+                    $editorLabel = 'Description';
+                    $initialContent = $isEdit ? $blog->getDescription() : '';
+                    require __DIR__ . '/../../../partials/_wysiwyg_editor.php';
+                    ?>
                 </div>
 
                 <div style="margin-bottom: 10px;">

@@ -99,7 +99,7 @@ class BlogService
         }
 
         $sanitized['title'] = trim(strip_tags($data['title']));
-        $sanitized['description'] = isset($data['description']) ? trim(strip_tags($data['description'])) : null;
+        $sanitized['description'] = isset($data['description']) ? trim($data['description']) : null;
 
         // Verification for updates
         if (!empty($data['blog_id'])) {

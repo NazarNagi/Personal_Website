@@ -96,7 +96,7 @@ class UserSiteController
         }
 
         $user = $this->userRepository->findUserById($blog->getUserId());
-        $posts = $this->postRepository->findByBlog($id, 20, 0); // Fetch published posts for this blog
+        $posts = $this->postRepository->findPublishedByBlogId($id, 20, 0); // Fetch published posts for this blog
 
         require_once __DIR__ . '/../../Views/guest/Blog/show.php';
     }

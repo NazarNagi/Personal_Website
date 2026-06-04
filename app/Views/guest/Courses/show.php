@@ -25,7 +25,7 @@
 
         <div class="content-body">
             <div style="margin-bottom: 3rem;">
-                <?php echo nl2br(htmlspecialchars($course->getDescription())); ?>
+                <?php echo $course->getDescription(); ?>
             </div>
 
             <h2 style="margin-bottom: 1.5rem; font-size: 1.5rem;">Course Content</h2>

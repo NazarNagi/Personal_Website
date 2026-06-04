@@ -44,7 +44,7 @@ $mockTags = ['React', 'CSS', 'TypeScript', 'Node.js', 'PHP'];
                                 <h2 class="card-title"><?php echo htmlspecialchars($blog->getTitle()); ?></h2>
                                 <div class="card-desc">
                                     <?php
-                                    $desc = $blog->getDescription();
+                                    $desc = strip_tags($blog->getDescription());
                                     echo htmlspecialchars(strlen($desc) > 150 ? substr($desc, 0, 147) . '...' : $desc);
                                     ?>
                                 </div>

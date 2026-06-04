@@ -24,12 +24,20 @@ function escPost($val)
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $title ?> - Admin Panel</title>
     <link rel="stylesheet" href="/PHP/Personal_Website/public/assets/admin.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for standard icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+
 </head>
+
 <body style="padding: 40px; display: block;">
     <div class="form-container">
         <h2><?= $title ?></h2>
@@ -53,19 +61,26 @@ function escPost($val)
 
                 <div style="margin-bottom: 10px;">
                     <label for="title">Post Title *</label>
-                    <input type="text" id="title" name="title" value="<?= $isEdit ? escPost($post->getTitle()) : '' ?>" required>
+                    <input type="text" id="title" name="title" value="<?= $isEdit ? escPost($post->getTitle()) : '' ?>"
+                        required>
                 </div>
 
                 <div style="margin-bottom: 10px;">
                     <label for="slug">URL Slug (Optional)</label>
-                    <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">Leave blank to auto-generate from title (e.g., my-first-post).</p>
+                    <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">Leave blank to
+                        auto-generate from title (e.g., my-first-post).</p>
                     <input type="text" id="slug" name="slug" value="<?= $isEdit ? escPost($post->getSlug()) : '' ?>">
                 </div>
 
-                <div style="margin-bottom: 0;">
-                    <label for="content">Content *</label>
-                    <textarea id="content" name="content" rows="12" required style="font-family: monospace;"><?= $isEdit ? escPost($post->getContent()) : '' ?></textarea>
-                </div>
+                <?php
+                $editorName = 'content';
+                $editorLabel = 'Content *';
+                $initialContent = $isEdit ? $post->getContent() : '';
+                require __DIR__ . '/../../../partials/_wysiwyg_editor.php';
+                ?>
+
+
+
             </fieldset>
 
             <!-- Status & Visibility -->
@@ -75,15 +90,18 @@ function escPost($val)
                     <div style="flex: 1;">
                         <label for="publish_state">Publish State</label>
                         <select id="publish_state" name="publish_state">
-                            <option value="draft" <?= $isEdit && $post->getPublishState() === 'draft' ? 'selected' : '' ?>>Draft</option>
+                            <option value="draft" <?= $isEdit && $post->getPublishState() === 'draft' ? 'selected' : '' ?>>
+                                Draft</option>
                             <option value="published" <?= $isEdit && $post->getPublishState() === 'published' ? 'selected' : '' ?>>Published</option>
                         </select>
                     </div>
                     <div style="flex: 1;">
                         <label for="post_status">Visibility Status</label>
                         <select id="post_status" name="post_status">
-                            <option value="1" <?= $isEdit && $post->getPostStatus() == 1 ? 'selected' : '' ?>>Active / Visible</option>
-                            <option value="0" <?= $isEdit && $post->getPostStatus() == 0 ? 'selected' : '' ?>>Hidden / Archive</option>
+                            <option value="1" <?= $isEdit && $post->getPostStatus() == 1 ? 'selected' : '' ?>>Active /
+                                Visible</option>
+                            <option value="0" <?= $isEdit && $post->getPostStatus() == 0 ? 'selected' : '' ?>>Hidden /
+                                Archive</option>
                         </select>
                     </div>
                     <div style="flex: 1;">
@@ -104,13 +122,15 @@ function escPost($val)
                 <legend>Media Uploads</legend>
                 <div style="margin-bottom: 15px;">
                     <label for="featured_media">Featured Image</label>
-                    <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">This will be used as the main header image and thumbnail.</p>
+                    <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">This will be used as
+                        the main header image and thumbnail.</p>
                     <input type="file" id="featured_media" name="featured_media" accept="image/*">
                 </div>
 
                 <div>
                     <label for="inline_images">Additional / Inline Images</label>
-                    <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">Upload extra images for the article body.</p>
+                    <p style="font-size: 0.85em; color: #666; margin-top: 0; margin-bottom: 5px;">Upload extra images
+                        for the article body.</p>
                     <input type="file" id="inline_images" name="inline_images[]" accept="image/*" multiple>
                 </div>
             </fieldset>
@@ -123,5 +143,8 @@ function escPost($val)
             </div>
         </form>
     </div>
+
+
 </body>
+
 </html>
