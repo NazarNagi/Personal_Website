@@ -24,6 +24,47 @@ if (!function_exists('assetUrl')) {
         <a href="<?php echo frontControllerUrl(['url' => $portfolioUsername . '/blogs']); ?>" class="back-link">&larr;
             Back to Blogs</a>
 
+        <?php if (!empty($blogCovers)): ?>
+            <?php if (count($blogCovers) > 1): ?>
+                <style>
+                    .slider-wrapper-hidden-scroll::-webkit-scrollbar { display: none; }
+                    .slider-wrapper-hidden-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+                    .slider-btn {
+                        position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; 
+                        background: rgba(255,255,255,0.8); color: #333; border: 1px solid #ccc; 
+                        border-radius: 50%; width: 40px; height: 40px; cursor: pointer; 
+                        display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
+                        box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: background 0.2s;
+                    }
+                    .slider-btn:hover { background: #fff; }
+                </style>
+                <div class="post-slider-container" style="margin: 2rem 0; position: relative; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md); background: var(--color-surface); border: 1px solid var(--color-border);">
+                    <div style="position: relative;">
+                        <button class="slider-btn" style="left: 1rem;" onclick="this.nextElementSibling.scrollBy({left: -this.nextElementSibling.offsetWidth, behavior: 'smooth'})">&#10094;</button>
+                        
+                        <div class="slider-wrapper-hidden-scroll" style="display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; background: #0f172a;">
+                            <?php foreach ($blogCovers as $cover): ?>
+                                <div class="slider-slide" style="flex: 0 0 100%; scroll-snap-align: start; min-width: 100%; display: flex; justify-content: center; align-items: center; padding: 0;">
+                                    <img src="/PHP/Personal_Website<?php echo htmlspecialchars($cover->getFileUrl()); ?>" alt="<?php echo htmlspecialchars($blog->getTitle()); ?>" style="width: 100%; height: auto; max-height: 400px; object-fit: cover; display: block;">
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        
+                        <button class="slider-btn" style="right: 1rem;" onclick="this.previousElementSibling.scrollBy({left: this.previousElementSibling.offsetWidth, behavior: 'smooth'})">&#10095;</button>
+                    </div>
+                    <div class="slider-nav" style="display: flex; justify-content: center; gap: 0.75rem; padding: 1rem; border-top: 1px solid var(--color-border);">
+                        <?php foreach ($blogCovers as $index => $cover): ?>
+                            <button onclick="this.parentElement.previousElementSibling.children[1].children[<?php echo $index; ?>].scrollIntoView({behavior: 'smooth', block: 'nearest'})" style="width: 10px; height: 10px; border-radius: 50%; border: none; background: #cbd5e1; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='var(--color-primary)'" onmouseout="this.style.background='#cbd5e1'"></button>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php else: ?>
+                <div style="margin: 2rem 0; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md);">
+                    <img src="/PHP/Personal_Website<?php echo htmlspecialchars($blogCovers[0]->getFileUrl()); ?>" alt="<?php echo htmlspecialchars($blog->getTitle()); ?>" style="width: 100%; height: auto; max-height: 400px; object-fit: cover; display: block;">
+                </div>
+            <?php endif; ?>
+        <?php endif; ?>
+
         <header class="hero-header">
             <h1 class="hero-title"><?php echo htmlspecialchars($blog->getTitle()); ?></h1>
             <div style="font-size: 1.125rem; color: var(--color-text-muted); line-height: 1.6; margin-top: 1rem;">

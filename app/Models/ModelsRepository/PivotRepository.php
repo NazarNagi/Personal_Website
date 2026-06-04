@@ -215,6 +215,60 @@ class PivotRepository
         }
         return $pivots;
     }
+
+    // attachMediaToBlog(blogId, mediaId, mediaRole = 'cover')
+    public function attachMediaToBlog($blogId, $mediaId, $mediaRole = 'cover')
+    {
+        $sql = 'INSERT INTO entity_media(entity_id, entity_type, media_id, role) VALUES(:entityId, :entityType, :mediaId, :role)';
+        $stmt = $this->pdo->prepare($sql);
+
+        $success = $stmt->execute([
+            ':entityId' => $blogId,
+            ':entityType' => 'blog',
+            ':mediaId' => $mediaId,
+            ':role' => $mediaRole
+        ]);
+
+        return $success;
+    }
+
+    // detachMediaFromBlog(blogId, mediaId)
+    public function detachMediaFromBlog($blogId, $mediaId)
+    {
+        $sql = 'DELETE FROM entity_media WHERE entity_id = :entityId AND entity_type = :entityType AND media_id = :mediaId';
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([
+            ':entityId' => $blogId,
+            ':entityType' => 'blog',
+            ':mediaId' => $mediaId
+        ]);
+    }
+
+    // listBlogMedia(blogId)
+    public function listBlogMedia($blogId)
+    {
+        $sql = 'SELECT * FROM entity_media WHERE entity_id = :entityId AND entity_type = :entityType';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            ':entityId' => $blogId,
+            ':entityType' => 'blog'
+        ]);
+
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $pivots = [];
+
+        foreach ($results as $row) {
+            $pivots[] = Pivot::fromBlogMedia(
+                $row['entity_id'],
+                $row['media_id'],
+                $row['role'],
+                $row['attached_at']
+            );
+        }
+        return $pivots;
+    }
+
     // attachMediaToCertification(certId, mediaId)
     public function attachMediaToCertification($certId, $mediaId)
     {

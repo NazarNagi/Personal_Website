@@ -11,6 +11,7 @@ class UserSiteController
     private $lectureRepository;
     private $userRepository;
     private $mediaRepository;
+    private $pivotRepository;
 
     public function __construct(
         $projectRepository,
@@ -20,7 +21,8 @@ class UserSiteController
         $courseRepository,
         $lectureRepository,
         $userRepository,
-        $mediaRepository
+        $mediaRepository,
+        $pivotRepository = null
     ) {
         $this->projectRepository = $projectRepository;
         $this->certificationRepository = $certificationRepository;
@@ -30,6 +32,7 @@ class UserSiteController
         $this->lectureRepository = $lectureRepository;
         $this->userRepository = $userRepository;
         $this->mediaRepository = $mediaRepository;
+        $this->pivotRepository = $pivotRepository;
     }
 
     public function projectsIndex($userId)
@@ -98,6 +101,19 @@ class UserSiteController
         $user = $this->userRepository->findUserById($blog->getUserId());
         $posts = $this->postRepository->findPublishedByBlogId($id, 20, 0); // Fetch published posts for this blog
 
+        $blogCovers = [];
+        if ($this->pivotRepository && $this->mediaRepository) {
+            $pivots = $this->pivotRepository->listBlogMedia($id);
+            foreach ($pivots as $pivot) {
+                if ($pivot->getMediaRole() === 'blog_cover') {
+                    $media = $this->mediaRepository->findById($pivot->getMediaId());
+                    if ($media) {
+                        $blogCovers[] = $media;
+                    }
+                }
+            }
+        }
+
         require_once __DIR__ . '/../../Views/guest/Blog/show.php';
     }
 
@@ -111,6 +127,22 @@ class UserSiteController
         }
         $blog = $this->blogRepository->findById($post->getBlogId());
         $user = $this->userRepository->findUserById($blog->getUserId());
+
+        $featuredMedia = null;
+        $inlineImages = [];
+        if ($this->pivotRepository && $this->mediaRepository) {
+            $pivots = $this->pivotRepository->listPostMedia($id);
+            foreach ($pivots as $pivot) {
+                $media = $this->mediaRepository->findById($pivot->getMediaId());
+                if ($media) {
+                    if ($pivot->getIsFeaturedImage()) {
+                        $featuredMedia = $media;
+                    } else {
+                        $inlineImages[] = $media;
+                    }
+                }
+            }
+        }
 
         require_once __DIR__ . '/../../Views/guest/Blog/Posts/show.php';
     }

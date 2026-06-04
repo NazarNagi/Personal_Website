@@ -8,11 +8,15 @@ class PostService
 {
     private $postRepository;
     private $blogRepository;
+    private $mediaService;
+    private $pivotRepository;
 
-    public function __construct(PostRepository $postRepository, BlogRepository $blogRepository)
+    public function __construct(PostRepository $postRepository, BlogRepository $blogRepository, MediaService $mediaService = null, PivotRepository $pivotRepository = null)
     {
         $this->postRepository = $postRepository;
         $this->blogRepository = $blogRepository;
+        $this->mediaService = $mediaService;
+        $this->pivotRepository = $pivotRepository;
     }
 
     public function getDraftsByAuthor($userId, $limit = 50, $offset = 0)
@@ -46,7 +50,7 @@ class PostService
         return $post;
     }
 
-    public function createPost(array $data, $userId)
+    public function createPost(array $data, $userId, array $files = [])
     {
         $sanitized = $this->validatePostData($data, $userId);
 
@@ -72,10 +76,12 @@ class PostService
             throw new RuntimeException('Failed to create post.');
         }
 
+        $this->handlePostMediaUploads($post->getPostId(), $files);
+
         return $post;
     }
 
-    public function updatePost($postId, array $data, $userId)
+    public function updatePost($postId, array $data, $userId, array $files = [])
     {
         $post = $this->getOwnedPost((int)$postId, (int)$userId);
         
@@ -100,6 +106,20 @@ class PostService
             throw new RuntimeException('Failed to update post.');
         }
 
+        // Handle media updates
+        if ($this->pivotRepository && $this->mediaService) {
+            if (!empty($files['featured_media']) && $files['featured_media']['error'] === UPLOAD_ERR_OK) {
+                // Detach existing featured image
+                $existingMedia = $this->pivotRepository->listPostMedia($postId);
+                foreach ($existingMedia as $m) {
+                    if ($m->getIsFeaturedImage()) {
+                        $this->pivotRepository->detachMediaFromPost($postId, $m->getMediaId());
+                    }
+                }
+            }
+        }
+        $this->handlePostMediaUploads($postId, $files);
+
         return $post;
     }
 
@@ -107,6 +127,35 @@ class PostService
     {
         $this->getOwnedPost((int)$postId, (int)$userId);
         return $this->postRepository->publishPost($postId, date('Y-m-d H:i:s'));
+    }
+
+    private function handlePostMediaUploads($postId, array $files)
+    {
+        if (!$this->mediaService || !$this->pivotRepository) return;
+
+        // Featured Media
+        if (!empty($files['featured_media']) && $files['featured_media']['error'] === UPLOAD_ERR_OK) {
+            $media = $this->mediaService->uploadMedia($files['featured_media']);
+            $this->pivotRepository->attachMediaToPost($postId, $media->getMediaId(), 1);
+        }
+
+        // Inline Images
+        if (!empty($files['inline_images']) && is_array($files['inline_images']['name'])) {
+            $count = count($files['inline_images']['name']);
+            for ($i = 0; $i < $count; $i++) {
+                if ($files['inline_images']['error'][$i] === UPLOAD_ERR_OK) {
+                    $fileData = [
+                        'name' => $files['inline_images']['name'][$i],
+                        'type' => $files['inline_images']['type'][$i],
+                        'tmp_name' => $files['inline_images']['tmp_name'][$i],
+                        'error' => $files['inline_images']['error'][$i],
+                        'size' => $files['inline_images']['size'][$i]
+                    ];
+                    $media = $this->mediaService->uploadMedia($fileData);
+                    $this->pivotRepository->attachMediaToPost($postId, $media->getMediaId(), 0);
+                }
+            }
+        }
     }
 
     public function unpublishPost($postId, $userId)

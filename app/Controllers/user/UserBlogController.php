@@ -49,7 +49,7 @@ class UserBlogController
         }
 
         try {
-            $blog = $this->blogService->createBlog($request, $userId);
+            $blog = $this->blogService->createBlog($request, $userId, $_FILES ?? []);
             header('Location: index.php?action=dashboard&page=blogs&success=' . urlencode('Blog created successfully.'));
             exit;
         } catch (Exception $e) {
@@ -69,7 +69,7 @@ class UserBlogController
         }
 
         try {
-            $blog = $this->blogService->updateBlog($blogId, $request, $userId);
+            $blog = $this->blogService->updateBlog($blogId, $request, $userId, $_FILES ?? []);
             header('Location: index.php?action=dashboard&page=blogs&success=' . urlencode('Blog updated successfully.'));
             exit;
         } catch (Exception $e) {

@@ -42,6 +42,7 @@ class Pivot
     private $mention_context;
     private $attached_at;
     private $mentioned_at;
+    private $blog_id;
 
     public function __construct(
         $cert_id = null,
@@ -55,7 +56,8 @@ class Pivot
         $media_role = null,
         $mention_context = null,
         $attached_at = null,
-        $mentioned_at = null
+        $mentioned_at = null,
+        $blog_id = null
     ) {
         $this->cert_id = $cert_id;
         $this->course_id = $course_id;
@@ -69,6 +71,7 @@ class Pivot
         $this->mention_context = $mention_context;
         $this->attached_at = $attached_at ?? date('Y-m-d H:i:s');
         $this->mentioned_at = $mentioned_at ?? date('Y-m-d H:i:s');
+        $this->blog_id = $blog_id;
     }
 
     public static function fromCertificationMedia($cert_id, $media_id, $attached_at)
@@ -101,6 +104,11 @@ class Pivot
         return new self(null, null, null, $post_id, $project_id, null, 0, 0, null, $mention_context, null, $mentioned_at);
     }
 
+    public static function fromBlogMedia($blog_id, $media_id, $media_role, $attached_at)
+    {
+        return new self(null, null, null, null, null, $media_id, 0, 0, $media_role, null, $attached_at, null, $blog_id);
+    }
+
     //IDs
     public function getCertId()
     {
@@ -130,6 +138,11 @@ class Pivot
     public function getMediaId()
     {
         return $this->media_id;
+    }
+
+    public function getBlogId()
+    {
+        return $this->blog_id;
     }
 
 
@@ -192,6 +205,11 @@ class Pivot
     public function setMediaId($media_id)
     {
         $this->media_id = $media_id;
+    }
+
+    public function setBlogId($blog_id)
+    {
+        $this->blog_id = $blog_id;
     }
 
     

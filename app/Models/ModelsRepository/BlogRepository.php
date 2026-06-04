@@ -85,6 +85,10 @@ class BlogRepository
             ':description' => $blog->getDescription()
         ]);
 
+        if ($success) {
+            $blog->setBlogId($this->pdo->lastInsertId());
+        }
+
         return $success;
     }
 

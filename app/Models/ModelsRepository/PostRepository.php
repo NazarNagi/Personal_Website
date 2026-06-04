@@ -183,6 +183,10 @@ class PostRepository
             ':published_at' => $post->getPublishedAt()
         ]);
 
+        if ($success) {
+            $post->setPostId($this->pdo->lastInsertId());
+        }
+
         return $success;
     }
 

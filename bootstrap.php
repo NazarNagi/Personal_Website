@@ -146,11 +146,17 @@ function createUserBlogController()
         $pdo = getDatabaseConnection();
 
         require_once __DIR__ . '/app/Models/ModelsRepository/BlogRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/MediaRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/PivotRepository.php';
+        require_once __DIR__ . '/app/Services/UserServices/MediaService.php';
         require_once __DIR__ . '/app/Services/UserServices/BlogService.php';
         require_once __DIR__ . '/app/Controllers/user/UserBlogController.php';
 
         $blogRepository = new BlogRepository($pdo);
-        $blogService = new BlogService($blogRepository);
+        $mediaRepository = new MediaRepository($pdo);
+        $pivotRepository = new PivotRepository($pdo);
+        $mediaService = new MediaService($mediaRepository);
+        $blogService = new BlogService($blogRepository, $mediaService, $pivotRepository);
 
         return new UserBlogController($blogService);
     } catch (Throwable $e) {
@@ -165,12 +171,18 @@ function createUserPostController()
 
         require_once __DIR__ . '/app/Models/ModelsRepository/BlogRepository.php';
         require_once __DIR__ . '/app/Models/ModelsRepository/PostRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/MediaRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/PivotRepository.php';
+        require_once __DIR__ . '/app/Services/UserServices/MediaService.php';
         require_once __DIR__ . '/app/Services/UserServices/PostService.php';
         require_once __DIR__ . '/app/Controllers/user/UserPostController.php';
 
         $blogRepository = new BlogRepository($pdo);
         $postRepository = new PostRepository($pdo);
-        $postService = new PostService($postRepository, $blogRepository);
+        $mediaRepository = new MediaRepository($pdo);
+        $pivotRepository = new PivotRepository($pdo);
+        $mediaService = new MediaService($mediaRepository);
+        $postService = new PostService($postRepository, $blogRepository, $mediaService, $pivotRepository);
 
         return new UserPostController($postService);
     } catch (Throwable $e) {
@@ -334,6 +346,7 @@ function createUserSiteController()
         require_once __DIR__ . '/app/Models/ModelsRepository/CourseRepository.php';
         require_once __DIR__ . '/app/Models/ModelsRepository/LectureRepository.php';
         require_once __DIR__ . '/app/Models/ModelsRepository/MediaRepository.php';
+        require_once __DIR__ . '/app/Models/ModelsRepository/PivotRepository.php';
         require_once __DIR__ . '/app/Controllers/guest/UserSiteController.php';
 
         $projectRepository = new ProjectRepository($pdo);
@@ -344,6 +357,7 @@ function createUserSiteController()
         $lectureRepository = new LectureRepository($pdo);
         $userRepository = new UserRepository($pdo);
         $mediaRepository = new MediaRepository($pdo);
+        $pivotRepository = new PivotRepository($pdo);
 
         return new UserSiteController(
             $projectRepository,
@@ -353,7 +367,8 @@ function createUserSiteController()
             $courseRepository,
             $lectureRepository,
             $userRepository,
-            $mediaRepository
+            $mediaRepository,
+            $pivotRepository
         );
     } catch (Throwable $e) {
         throw new RuntimeException('Application bootstrap failed for UserSiteController.', 0, $e);

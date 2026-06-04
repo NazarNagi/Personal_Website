@@ -52,7 +52,7 @@ class UserPostController
         }
 
         try {
-            $post = $this->postService->createPost($request, $userId);
+            $post = $this->postService->createPost($request, $userId, $_FILES ?? []);
             header('Location: index.php?action=dashboard&page=blogs&success=' . urlencode('Post created successfully.'));
             exit;
         } catch (Exception $e) {
@@ -72,7 +72,7 @@ class UserPostController
         }
 
         try {
-            $post = $this->postService->updatePost($postId, $request, $userId);
+            $post = $this->postService->updatePost($postId, $request, $userId, $_FILES ?? []);
             header('Location: index.php?action=dashboard&page=blogs&success=' . urlencode('Post updated successfully.'));
             exit;
         } catch (Exception $e) {

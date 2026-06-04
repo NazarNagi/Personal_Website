@@ -6,10 +6,14 @@ require_once __DIR__ . '/../../Models/Blog.php';
 class BlogService
 {
     private $blogRepository;
+    private $mediaService;
+    private $pivotRepository;
 
-    public function __construct(BlogRepository $blogRepository)
+    public function __construct(BlogRepository $blogRepository, MediaService $mediaService = null, PivotRepository $pivotRepository = null)
     {
         $this->blogRepository = $blogRepository;
+        $this->mediaService = $mediaService;
+        $this->pivotRepository = $pivotRepository;
     }
 
     public function getBlogsByUser($userId)
@@ -31,7 +35,7 @@ class BlogService
         return $blog;
     }
 
-    public function createBlog(array $data, $userId)
+    public function createBlog(array $data, $userId, array $files = [])
     {
         $sanitized = $this->validateBlogData($data);
 
@@ -51,10 +55,15 @@ class BlogService
             throw new RuntimeException('Failed to create blog.');
         }
 
+        if (!empty($files['blog_cover']) && $files['blog_cover']['error'] === UPLOAD_ERR_OK && $this->mediaService && $this->pivotRepository) {
+            $media = $this->mediaService->uploadMedia($files['blog_cover']);
+            $this->pivotRepository->attachMediaToBlog($blog->getBlogId(), $media->getMediaId(), 'blog_cover');
+        }
+
         return $blog;
     }
 
-    public function updateBlog($blogId, array $data, $userId)
+    public function updateBlog($blogId, array $data, $userId, array $files = [])
     {
         $blog = $this->getOwnedBlog((int)$blogId, (int)$userId);
         
@@ -73,6 +82,20 @@ class BlogService
 
         if (!$success) {
             throw new RuntimeException('Failed to update blog.');
+        }
+
+        if (!empty($files['blog_cover']) && $files['blog_cover']['error'] === UPLOAD_ERR_OK && $this->mediaService && $this->pivotRepository) {
+            $media = $this->mediaService->uploadMedia($files['blog_cover']);
+            
+            // Unlink existing covers conceptually by detaching all current covers.
+            $existingMedia = $this->pivotRepository->listBlogMedia($blogId);
+            foreach ($existingMedia as $m) {
+                if ($m->getMediaRole() === 'blog_cover') {
+                    $this->pivotRepository->detachMediaFromBlog($blogId, $m->getMediaId());
+                }
+            }
+
+            $this->pivotRepository->attachMediaToBlog($blogId, $media->getMediaId(), 'blog_cover');
         }
 
         return $blog;
