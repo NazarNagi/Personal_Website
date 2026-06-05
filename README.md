@@ -1,88 +1,69 @@
-# Personal Portfolio Website
+# Multi-User Portfolio Platform
 
-A custom-built, full-stack personal portfolio and content management system developed in **vanilla PHP** — no framework required. It follows a strict **Model → Repository → Service → Controller** architecture and serves both a private admin dashboard and a public-facing guest website.
+A custom-built, full-stack multi-user portfolio and content management system developed in **vanilla PHP** — no framework required. It follows a strict **Model → Repository → Service → Controller** architecture. It serves both a private admin dashboard for content creators and dynamically generated public-facing portfolio websites for each user (e.g., `domain.com/{username}`).
 
 ---
 
 ## ✨ Features
 
-### Public (Guest) Side
-- **Portfolio / Projects** — Browse all active projects with live demo links, tech stack tags, and media galleries.
-- **Certifications** — View all credentials with issue/expiry dates, issuing organizations, and links to verify online.
+### Public (Guest) Dynamic Portfolios
+- **Multi-Tenant Routing** — Automatically routes `/{username}` to a dynamically generated landing page containing that user's projects, certifications, blogs, courses, and media.
+- **Projects** — Browse active projects with live demo links, tech stack tags, and media galleries.
+- **Certifications** — View credentials with issue/expiry dates, issuing organizations, and online verification links.
 - **Blogs & Posts** — Navigate blog feeds and read individual articles in a distraction-free reading view.
-- **Courses & Lectures** — Browse published courses and their syllabus. Click any lecture to view its content and video link.
-- **Dynamic Navbar** — All navigation links are data-driven and route to the correct public pages.
+- **Courses & Lectures** — Browse published courses and syllabuses. Click any lecture to view its content and video link.
+- **Dynamic Navbar & Branding** — Each user's navbar logo and profile photo are dynamically loaded from their media library.
+- **Contact System** — Visitors can send contact messages directly to the portfolio owner.
 
-### Private (Admin) Dashboard
-- **Session-protected** — All admin pages require a valid logged-in session. Unauthenticated users are redirected to the login page.
-- **CRUD Operations** — Create, Read, Update, and Delete for every content model.
-- **Parent-Child Enforcement** — The "Add Post" button is disabled unless at least one Blog Feed exists. The "Add Lecture" button is disabled unless at least one Course exists.
-- **Live View Buttons** — Each record in the dashboard has a teal **"Live View"** button that opens its public-facing page directly in a new tab.
-- **Media Library** — Upload and manage images/files; associate media with projects.
-- **Publish / Unpublish** — Toggle the publish state of Posts and the active/hidden state of any model.
+### Private (Admin/User) Dashboard
+- **Session-protected** — All dashboard pages require a valid logged-in session.
+- **CRUD Operations** — Create, Read, Update, and Delete for every content model (Projects, Blogs, Courses, Certifications, etc.).
+- **Parent-Child Enforcement** — Posts must belong to a Blog; Lectures must belong to a Course.
+- **Media Library** — Upload and manage images/files; associate media with profiles (navbar logo, profile photo) and projects.
+- **Message Inbox** — Read and manage incoming contact messages sent from the public portfolio.
+- **Publish / Unpublish** — Toggle visibility of content dynamically.
 
 ### Authentication
-- **Register** — Create a new user account.
-- **Login / Logout** — Session-based authentication.
+- **Register** — Create a new user account to start building a portfolio.
+- **Login / Logout** — Secure session-based authentication.
 
 ---
 
 ## 🗂️ Project Structure
 
-```
+```text
 Personal_Website/
 ├── app/
 │   ├── Controllers/
 │   │   ├── auth/           # Login, Register, Logout
-│   │   ├── guest/          # UserSiteController (public page routing)
-│   │   └── user/           # DashboardController + per-model CRUDs
-│   ├── Core/               # Base Controller & Model classes
+│   │   ├── guest/          # Public landing pages
+│   │   └── user/           # Dashboard + per-model CRUDs
+│   ├── Core/               # Base Controller & Database classes
 │   ├── Models/
-│   │   ├── Blog.php        # Blog feed model
-│   │   ├── BlogPost.php    # Blog post model
-│   │   ├── Certification.php
-│   │   ├── Course.php
-│   │   ├── Lecture.php
-│   │   ├── Media.php
-│   │   ├── Project.php
-│   │   └── User.php
+│   │   ├── Blog.php, Course.php, Lecture.php, Post.php
+│   │   ├── Certification.php, Media.php, Project.php
+│   │   ├── Profile.php, ContactMessage.php, User.php
 │   │   └── ModelsRepository/  # One repository class per model
 │   ├── Services/
-│   │   └── UserServices/   # One service class per model (business logic)
+│   │   ├── AuthServices/
+│   │   ├── GuestServices/
+│   │   └── UserServices/   # Business logic and input sanitization
 │   └── Views/
-│       ├── auth/           # login.php, register.php
-│       ├── guest/          # Public-facing pages
-│       │   ├── Blog/
-│       │   │   ├── index.php        # Lists all Blog Feeds
-│       │   │   ├── show.php         # Lists Posts inside a Blog
-│       │   │   └── Posts/
-│       │   │       └── show.php     # Single post reading view
-│       │   ├── Certifications/
-│       │   │   ├── index.php
-│       │   │   └── show.php
-│       │   ├── Courses/
-│       │   │   ├── index.php
-│       │   │   ├── show.php         # Syllabus / lecture list
-│       │   │   └── Lectures/
-│       │   │       ├── index.php    # Global lecture index
-│       │   │       └── show.php     # Single lecture view
-│       │   └── Projects/
-│       │       ├── index.php
-│       │       └── show.php
-│       ├── partials/
-│       │   ├── _navbar.php
-│       │   └── _footer.php
+│       ├── auth/           # Login, Signup
+│       ├── guest/          # Public-facing dynamic portfolio pages
+│       ├── partials/       # Reusable components (Navbar, Footer, etc.)
 │       └── user/
 │           └── OwnerView/  # Admin dashboard and all CRUD form views
-├── bootstrap.php           # Dependency injection wiring (all factories)
+├── bootstrap.php           # Dependency injection wiring
 ├── config/
-│   └── database.php        # DB connection config
+│   └── database.php        # DB connection configuration
 ├── database/
 │   └── pw_db.sql           # Full database schema
 ├── public/
-│   ├── index.php           # Front controller — all HTTP traffic goes here
+│   ├── index.php           # Front controller — handles all HTTP traffic
+│   ├── assets/             # CSS, JS, Fonts
 │   └── uploads/            # Uploaded media files
-└── composer.json
+└── composer.json           # PHP dependencies
 ```
 
 ---
@@ -91,16 +72,16 @@ Personal_Website/
 
 The codebase follows a strict **4-layer architecture**:
 
-```
+```text
 HTTP Request
     ↓
-public/index.php  (Front Controller — reads ?action= and dispatches)
+public/index.php  (Front Controller — parses ?action= or /{username})
     ↓
-Controller        (Validates input, calls Service)
+Controller        (Handles request, calls Service)
     ↓
-Service           (Business logic, calls Repository)
+Service           (Business logic & Sanitization, calls Repository)
     ↓
-Repository        (SQL queries, returns Model objects)
+Repository        (PDO SQL queries, returns Model entities)
     ↓
 Model             (Plain PHP object with getters/setters)
 ```
@@ -111,57 +92,38 @@ All dependencies are wired together in `bootstrap.php` using factory functions (
 
 ## 🗃️ Data Models
 
-| Model | Key Fields |
+| Model | Key Features |
 |---|---|
-| **User** | `user_id`, `username`, `email`, `password_hash`, `status` |
-| **Project** | `project_id`, `name`, `description`, `live_url`, `tech_stack`, `project_status` |
-| **Certification** | `cert_id`, `name`, `issuing_organization`, `issue_date`, `expiration_date`, `credential_id`, `cert_url`, `certification_status` |
-| **Blog** | `blog_id`, `user_id`, `title`, `description`, `blog_status` |
-| **BlogPost** | `post_id`, `blog_id`, `title`, `content`, `publish_state` |
-| **Course** | `course_id`, `user_id`, `title`, `description`, `status` |
-| **Lecture** | `lecture_id`, `course_id`, `title`, `content`, `order_index`, `video_url`, `lecture_status` |
-| **Media** | `media_id`, `user_id`, `file_name`, `file_url`, `media_type`, `file_size_bytes`, `media_status` |
-
-> Parent-child relationships are enforced at the UI level: child content (Posts, Lectures) cannot be created unless a parent (Blog, Course) already exists.
+| **User** | Authentication, Status, Roles |
+| **Profile** | User details, linked Profile Photo & Navbar Logo via `Pivot` |
+| **Project** | Live URLs, Tech Stack, Associated Media |
+| **Certification** | Issue dates, Expiry dates, Credential Links |
+| **Blog & Post** | Feeds and associated HTML articles |
+| **Course & Lecture** | Syllabuses, Video URLs, Ordering |
+| **Media & Pivot** | Centralized file management; Polymorphic-like relationships |
+| **ContactMessage**| Inbox system for portfolio visitors to contact the owner |
 
 ---
 
 ## 🚦 Routing
 
-All HTTP requests are handled by a **single front controller** at `public/index.php`. Routes are driven by the `?action=` query parameter.
+All HTTP requests are handled by a **single front controller** at `public/index.php`. 
 
-### Public Routes (no login required)
+### Dynamic Portfolio Routes (Guest)
+- `/{username}` — User's Landing Page
+- `/{username}/projects` — User's Projects
+- `/{username}/blogs` — User's Blogs
+- `/{username}/courses` — User's Courses
+- `/{username}/certifications` — User's Certifications
+
+### Action Routes (Query Parameters)
 | Action | Description |
 |---|---|
-| `?action=home` | Homepage |
-| `?action=projects` | All active projects |
-| `?action=project_show&id=X` | Single project detail |
-| `?action=certifications` | All certifications |
-| `?action=certification_show&id=X` | Single certification detail |
-| `?action=blogs` | All blog feeds |
-| `?action=blog_show&id=X` | Posts inside a blog feed |
-| `?action=post_show&id=X` | Single post reading view |
-| `?action=courses` | All published courses |
-| `?action=course_show&id=X` | Course syllabus (lecture list) |
-| `?action=lecture_show&id=X` | Single lecture detail |
-| `?action=lectures` | Global index of all lectures |
-
-### Auth Routes
-| Action | Description |
-|---|---|
-| `?action=login` | Login page (GET) / Handle login (POST) |
-| `?action=register` | Register page (GET) / Handle register (POST) |
-| `?action=logout` | End session and redirect |
-
-### Admin Routes (requires authenticated session)
-| Action | Description |
-|---|---|
-| `?action=dashboard&page=X` | Dashboard with a specific tab active |
+| `?action=dashboard` | User dashboard (requires auth) |
 | `?action=create&entity=X` | Show create form for a model |
 | `?action=edit&entity=X&id=Y` | Show edit form for a model record |
-| `?action=delete_project&id=X` | Soft-delete or disable a record |
-| `?action=publish_post&id=X` | Publish a blog post |
-| `?action=unpublish_post&id=X` | Unpublish a blog post |
+| `?action=store_X` | Handle form submissions (POST) |
+| `?action=delete_X` | Soft-delete or hard-delete a record |
 
 ---
 
@@ -170,7 +132,7 @@ All HTTP requests are handled by a **single front controller** at `public/index.
 ### Requirements
 - PHP >= 7.4
 - MySQL / MariaDB
-- Apache with `mod_rewrite` enabled (XAMPP recommended)
+- Apache with `mod_rewrite` enabled
 - Composer
 
 ### Steps
@@ -187,26 +149,21 @@ All HTTP requests are handled by a **single front controller** at `public/index.
    ```
 
 3. **Configure the database**
-   - Create a MySQL database (e.g. `pw_db`).
+   - Create a MySQL database (e.g., `pw_db`).
    - Import the schema:
      ```bash
      mysql -u root -p pw_db < database/pw_db.sql
      ```
-   - Copy `.env.example` to `.env` and update your credentials:
-     ```env
-     DB_HOST=localhost
-     DB_NAME=pw_db
-     DB_USER=root
-     DB_PASS=
-     ```
 
-4. **Configure Apache**
+4. **Configure Apache & Environment**
    - Point the virtual host document root to the `public/` directory.
-   - Make sure `.htaccess` rewrites are enabled (`AllowOverride All`).
+   - Ensure `.htaccess` rewrites are enabled (`AllowOverride All`) to support dynamic `/{username}` routing.
+   - Configure your environment variables in `.env` (if applicable) or update `config/database.php` with your credentials.
 
 5. **Visit the site**
-   - Guest site: `http://localhost/`
-   - Admin dashboard: `http://localhost/?action=login`
+   - Home / Guest Index: `http://localhost/`
+   - Authentication: `http://localhost/?action=login`
+   - Example Dynamic Portfolio: `http://localhost/johndoe`
 
 ---
 
@@ -215,24 +172,14 @@ All HTTP requests are handled by a **single front controller** at `public/index.
 | Package | Purpose |
 |---|---|
 | `ext-pdo` | Database access via PDO |
-| `ext-session` | PHP session management |
-| `ext-json` | JSON encoding/decoding |
-| `ext-mbstring` | Multibyte string handling |
-| `ext-ctype` | Character type functions |
-| `swiftmailer/swiftmailer` | Email sending (contact form) |
+| `ezyang/htmlpurifier` | Prevent XSS in rich text inputs |
+| `swiftmailer/swiftmailer` | Email sending capabilities |
 
 ---
 
-## 🔒 Security Notes
+## 🔒 Security
 
-- All user inputs are sanitised with `htmlspecialchars()` before output.
-- SQL queries use **prepared statements** exclusively — no raw string interpolation.
-- Passwords are hashed using `password_hash()` / `password_verify()`.
-- Admin pages check for an active session on every request; unauthenticated requests are redirected immediately.
-- Uploaded files are validated by type and stored outside of the web root's logic path.
-
----
-
-## 👤 Author
-
-**Nazar Nagi** — [GitHub](https://github.com/NazarNagi)
+- **XSS Protection**: Rich text is purified via HTMLPurifier; other outputs use `htmlspecialchars()`.
+- **SQL Injection Prevention**: Prepared statements exclusively via PDO.
+- **Session Security**: Admin/User routes validated per request.
+- **Authorization**: Ensures users can only edit or delete models they own (via Services logic).
