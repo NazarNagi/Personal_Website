@@ -40,6 +40,33 @@ if (isset($_GET['url'])) {
 if (!empty($portfolioUsername)) {
     $portfolioBaseUrl = frontControllerUrl(['url' => $portfolioUsername]);
 }
+
+global $navbarLogo;
+if (!$isSystemLanding && empty($navbarLogo) && !empty($portfolioUsername)) {
+    require_once __DIR__ . '/../../Models/ModelsRepository/UserRepository.php';
+    require_once __DIR__ . '/../../Models/ModelsRepository/ProfileRepository.php';
+    require_once __DIR__ . '/../../Models/ModelsRepository/MediaRepository.php';
+    require_once __DIR__ . '/../../Models/ModelsRepository/PivotRepository.php';
+    
+    $pdoNav = getDatabaseConnection();
+    $userRepoNav = new UserRepository($pdoNav);
+    $userNav = $userRepoNav->findUserByUsername($portfolioUsername);
+    if ($userNav) {
+        $profileRepoNav = new ProfileRepository($pdoNav);
+        $profileNav = $profileRepoNav->findByUserId($userNav->getUserId());
+        if ($profileNav) {
+            $pivotRepoNav = new PivotRepository($pdoNav);
+            $mediaRepoNav = new MediaRepository($pdoNav);
+            $profilePivotsNav = $pivotRepoNav->listProfileMedia($profileNav->getId());
+            foreach ($profilePivotsNav as $pp) {
+                if ($pp->getMediaRole() === 'navbar_logo') {
+                    $navbarLogo = $mediaRepoNav->findById($pp->getMediaId());
+                    break;
+                }
+            }
+        }
+    }
+}
 ?>
 
 <?php if ($isSystemLanding): ?>

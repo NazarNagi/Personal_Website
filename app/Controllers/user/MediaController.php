@@ -38,7 +38,7 @@ class MediaController
         }
 
         try {
-            $this->mediaService->uploadMedia($files['media_file']);
+            $this->mediaService->uploadMedia($files['media_file'], $userId);
             header('Location: index.php?action=dashboard&page=media&success=' . urlencode('Media uploaded successfully.'));
             exit;
         } catch (Exception $e) {

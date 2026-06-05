@@ -151,7 +151,7 @@ class BlogRepository
 
     public function findAllForAdmin($limit, $offset)
     {
-        $sql = 'SELECT * FROM post 
+        $sql = 'SELECT * FROM blog 
                 ORDER BY created_at DESC 
                 LIMIT :limit OFFSET :offset';
         $stmt = $this->pdo->prepare($sql);
@@ -161,13 +161,13 @@ class BlogRepository
 
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $posts = [];
+        $blogs = [];
 
         foreach ($results as $row) {
-            $posts[] = $this->mapRowToBlog($row);
+            $blogs[] = $this->mapRowToBlog($row);
         }
 
-        return $posts;
+        return $blogs;
     }
 
 

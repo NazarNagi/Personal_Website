@@ -17,7 +17,7 @@ class MediaService
         return $this->mediaRepository->findAllActive($limit, $offset);
     }
 
-    public function uploadMedia(array $fileData)
+    public function uploadMedia(array $fileData, $userId = null)
     {
         // $fileData should be from $_FILES['media_file']
         if (!isset($fileData['tmp_name']) || empty($fileData['tmp_name'])) {
@@ -62,6 +62,11 @@ class MediaService
             $fileSizeBytes
         );
 
+        // Link the media to its uploader
+        if ($userId) {
+            $media->setUploadedBy($userId);
+        }
+
         $mediaId = $this->mediaRepository->createMedia($media);
 
         if (!$mediaId) {
@@ -72,6 +77,11 @@ class MediaService
 
         $media->setMediaId($mediaId);
         return $media;
+    }
+
+    public function getMediaByUser($userId, $limit = 100, $offset = 0)
+    {
+        return $this->mediaRepository->findByUser($userId, $limit, $offset);
     }
 
     public function deleteMedia($mediaId)

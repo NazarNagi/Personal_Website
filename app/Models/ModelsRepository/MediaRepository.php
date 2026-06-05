@@ -124,12 +124,13 @@ class MediaRepository
 
     public function createMedia(Media $media)
     {
-        $sql = 'INSERT INTO media (file_url, file_name, media_type, file_size_bytes)
-                VALUES (:file_url, :file_name, :media_type, :file_size_bytes)';
+        $sql = 'INSERT INTO media (uploaded_by, file_url, file_name, media_type, file_size_bytes)
+                VALUES (:uploaded_by, :file_url, :file_name, :media_type, :file_size_bytes)';
 
         $stmt = $this->pdo->prepare($sql);
 
         $success = $stmt->execute([
+            ':uploaded_by'     => $media->getUploadedBy(),
             ':file_url'        => $media->getFileUrl(),
             ':file_name'       => $media->getFileName(),
             ':media_type'      => $media->getMediaType(),
@@ -206,6 +207,27 @@ class MediaRepository
         return $stmt->execute([':media_id' => $id]);
     }
 
+    public function findByUser($userId, $limit = 100, $offset = 0)
+    {
+        $sql = 'SELECT * FROM media
+                WHERE uploaded_by = :uploaded_by
+                AND media_status = 1
+                AND deleted_at IS NULL
+                ORDER BY uploaded_at DESC
+                LIMIT :limit OFFSET :offset';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindValue(':uploaded_by', (int)$userId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit',       (int)$limit,  PDO::PARAM_INT);
+        $stmt->bindValue(':offset',      (int)$offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $mediaList = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $mediaList[] = $this->mapRowToMedia($row);
+        }
+        return $mediaList;
+    }
+
     private function mapRowToMedia(array $row)
     {
         return Media::fromDatabase(
@@ -216,7 +238,8 @@ class MediaRepository
             $row['file_size_bytes'],
             $row['media_status'],
             $row['uploaded_at'],
-            $row['deleted_at']
+            $row['deleted_at'],
+            $row['uploaded_by'] ?? null
         );
     }
 }

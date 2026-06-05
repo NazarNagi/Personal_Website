@@ -135,7 +135,7 @@ class PostService
                 // Detach existing featured image
                 $existingMedia = $this->pivotRepository->listPostMedia($postId);
                 foreach ($existingMedia as $m) {
-                    if ($m->getIsFeaturedImage()) {
+                    if ($m->getMediaRole() === 'featured_image') {
                         $this->pivotRepository->detachMediaFromPost($postId, $m->getMediaId());
                     }
                 }

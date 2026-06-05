@@ -4,6 +4,7 @@ class Media
 {
     // Attributes mapped from `media` table
     private $media_id;
+    private $uploaded_by;
     private $file_url;
     private $file_name;
     private $media_type;
@@ -12,26 +13,32 @@ class Media
     private $uploaded_at;
     private $deleted_at;
 
-    public function __construct($file_url, $file_name, $media_type, $file_size_bytes, $media_id = null, $uploaded_at = null, $deleted_at = null, $media_status = 1)
+    public function __construct($file_url, $file_name, $media_type, $file_size_bytes, $media_id = null, $uploaded_at = null, $deleted_at = null, $media_status = 1, $uploaded_by = null)
     {
-        $this->media_id = $media_id;
-        $this->file_url = $file_url;
-        $this->file_name = $file_name;
-        $this->media_type = $media_type;
+        $this->media_id      = $media_id;
+        $this->uploaded_by   = $uploaded_by ? (int) $uploaded_by : null;
+        $this->file_url      = $file_url;
+        $this->file_name     = $file_name;
+        $this->media_type    = $media_type;
         $this->file_size_bytes = $file_size_bytes;
-        $this->media_status = (int) $media_status;
-        $this->uploaded_at = $uploaded_at ?? date('Y-m-d H:i:s');
-        $this->deleted_at = $deleted_at;
+        $this->media_status  = (int) $media_status;
+        $this->uploaded_at   = $uploaded_at ?? date('Y-m-d H:i:s');
+        $this->deleted_at    = $deleted_at;
     }
 
-    public static function fromDatabase($media_id, $file_url, $file_name, $media_type, $file_size_bytes, $media_status, $uploaded_at, $deleted_at)
+    public static function fromDatabase($media_id, $file_url, $file_name, $media_type, $file_size_bytes, $media_status, $uploaded_at, $deleted_at, $uploaded_by = null)
     {
-        return new self($file_url, $file_name, $media_type, $file_size_bytes, $media_id, $uploaded_at, $deleted_at, $media_status);
+        return new self($file_url, $file_name, $media_type, $file_size_bytes, $media_id, $uploaded_at, $deleted_at, $media_status, $uploaded_by);
     }
 
     public function getMediaId()
     {
         return $this->media_id;
+    }
+
+    public function getUploadedBy()
+    {
+        return $this->uploaded_by;
     }
 
     public function getFileUrl()
@@ -72,6 +79,11 @@ class Media
     public function setMediaId($media_id)
     {
         $this->media_id = $media_id;
+    }
+
+    public function setUploadedBy($uploaded_by)
+    {
+        $this->uploaded_by = $uploaded_by ? (int) $uploaded_by : null;
     }
 
     public function setFileUrl($file_url)

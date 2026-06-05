@@ -107,7 +107,7 @@ class CourseService
             if (!empty($files['course_cover']) && $files['course_cover']['error'] === UPLOAD_ERR_OK) {
                 $existingMedia = $this->pivotRepository->listCourseMedia($courseId);
                 foreach ($existingMedia as $m) {
-                    if ($m->getIsThumbnail() == 1) {
+                    if ($m->getMediaRole() === 'thumbnail') {
                         $this->pivotRepository->detachMediaFromCourse($courseId, $m->getMediaId());
                     }
                 }

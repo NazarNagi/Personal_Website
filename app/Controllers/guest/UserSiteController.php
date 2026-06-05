@@ -182,7 +182,7 @@ class UserSiteController
             foreach ($pivots as $pivot) {
                 $media = $this->mediaRepository->findById($pivot->getMediaId());
                 if ($media) {
-                    if ($pivot->getIsFeaturedImage()) {
+                    if ($pivot->getMediaRole() === 'featured_image') {
                         $featuredMedia = $media;
                     } else {
                         $inlineImages[] = $media;
@@ -222,7 +222,7 @@ class UserSiteController
             foreach ($courses as $course) {
                 $pivots = $this->pivotRepository->listCourseMedia($course->getCourseId());
                 foreach ($pivots as $pivot) {
-                    if ($pivot->getIsThumbnail() == 1) {
+                    if ($pivot->getMediaRole() === 'thumbnail') {
                         $media = $this->mediaRepository->findById($pivot->getMediaId());
                         if ($media) {
                             $courseCovers[$course->getCourseId()] = $media;
@@ -253,7 +253,7 @@ class UserSiteController
         if ($this->pivotRepository && $this->mediaRepository) {
             $pivots = $this->pivotRepository->listCourseMedia($id);
             foreach ($pivots as $pivot) {
-                if ($pivot->getIsThumbnail() == 1) {
+                if ($pivot->getMediaRole() === 'thumbnail') {
                     $media = $this->mediaRepository->findById($pivot->getMediaId());
                     if ($media) {
                         $courseCover = $media;
