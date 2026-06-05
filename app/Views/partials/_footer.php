@@ -1,194 +1,237 @@
 <?php
 // Footer Partial
+$isSystemLanding = !isset($_GET['url']) && !isset($_GET['username']) && !isset($_GET['action']);
+
+// Resolve portfolio username for footer links
+$footerUsername = '';
+if (isset($_GET['url'])) {
+    $footerParts = explode('/', trim($_GET['url'], '/'));
+    $footerUsername = $footerParts[0] ?? '';
+} elseif (isset($user) && is_object($user) && method_exists($user, 'getUsername')) {
+    $footerUsername = $user->getUsername();
+} elseif (isset($_SESSION['username'])) {
+    $footerUsername = $_SESSION['username'];
+}
+$footerDisplayName = $footerUsername ? ucfirst($footerUsername) : 'Portfolify';
+$platformUrl = frontControllerUrl();
 ?>
 <!-- FOOTER -->
 <footer class="site-footer">
-    <div class="container">
-        <div class="footer-content">
-            <div class="footer-column">
-                <h4>Platform</h4>
-                <ul>
+    <div class="footer-inner">
+
+        <!-- Top grid: brand + link columns -->
+        <div class="footer-top">
+
+            <!-- Brand -->
+            <div class="footer-brand">
+                <a href="<?= $platformUrl ?>" class="footer-logo">Portfolify</a>
+                <p class="footer-tagline">
+                    <?php if ($isSystemLanding): ?>
+                        Build and share your professional portfolio — showcase projects, certifications and more.
+                    <?php else: ?>
+                        <?= htmlspecialchars($footerDisplayName) ?>'s personal portfolio, powered by Portfolify.
+                    <?php endif; ?>
+                </p>
+                <?php if (!$isSystemLanding): ?>
+                    <a href="<?= $platformUrl ?>" class="footer-back-link">
+                        ← Back to Portfolify
+                    </a>
+                <?php endif; ?>
+            </div>
+
+            <?php if (!$isSystemLanding && !empty($footerUsername)): ?>
+            <!-- Portfolio quick links -->
+            <div class="footer-col">
+                <h5 class="footer-col-title">Quick Links</h5>
+                <ul class="footer-col-list">
+                    <li><a href="<?= frontControllerUrl(['url' => $footerUsername]) ?>">Home</a></li>
+                    <li><a href="<?= frontControllerUrl(['url' => $footerUsername . '/blogs']) ?>">Blog</a></li>
+                    <li><a href="<?= frontControllerUrl(['url' => $footerUsername . '/projects']) ?>">Projects</a></li>
+                    <li><a href="<?= frontControllerUrl(['url' => $footerUsername . '/courses']) ?>">Courses</a></li>
+                    <li><a href="<?= frontControllerUrl(['url' => $footerUsername . '/certifications']) ?>">Certifications</a></li>
+                </ul>
+            </div>
+
+            <!-- Platform links -->
+            <div class="footer-col">
+                <h5 class="footer-col-title">Platform</h5>
+                <ul class="footer-col-list">
+                    <li><a href="<?= $platformUrl ?>">Portfolify Home</a></li>
+                    <li><a href="<?= frontControllerUrl(['action' => 'login']) ?>">Login</a></li>
+                    <li><a href="<?= frontControllerUrl(['action' => 'signup']) ?>">Sign Up</a></li>
+                    <li><a href="<?= frontControllerUrl(['action' => 'dashboard']) ?>">Dashboard</a></li>
+                </ul>
+            </div>
+
+            <?php else: ?>
+            <!-- System landing links -->
+            <div class="footer-col">
+                <h5 class="footer-col-title">Platform</h5>
+                <ul class="footer-col-list">
                     <li><a href="#features">Features</a></li>
-                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#about">About</a></li>
                     <li><a href="#contact">Contact</a></li>
-                    <li><a href="#">Blog</a></li>
+                    <li><a href="<?= frontControllerUrl(['action' => 'signup']) ?>">Sign Up Free</a></li>
+                    <li><a href="<?= frontControllerUrl(['action' => 'login']) ?>">Login</a></li>
                 </ul>
             </div>
-            <div class="footer-column">
-                <h4>Product</h4>
-                <ul>
-                    <li><a href="#">Pricing</a></li>
-                    <li><a href="#">Documentation</a></li>
-                    <li><a href="#">Support</a></li>
-                    <li><a href="#">API</a></li>
-                </ul>
-            </div>
-            <div class="footer-column">
-                <h4>Company</h4>
-                <ul>
-                    <li><a href="#">About</a></li>
-                    <li><a href="#">Blog</a></li>
-                    <li><a href="#">Careers</a></li>
-                    <li><a href="#">Press</a></li>
-                </ul>
-            </div>
-            <div class="footer-column">
-                <h4>Community</h4>
-                <ul>
-                    <li><a href="#">Forum</a></li>
-                    <li><a href="#">Discord</a></li>
-                    <li><a href="#">GitHub</a></li>
-                    <li><a href="#">Twitter</a></li>
-                </ul>
-                <div class="footer-social">
-                    <a href="#">f</a>
-                    <a href="#">L</a>
-                    <a href="#">🐙</a>
-                    <a href="#">𝕏</a>
-                </div>
-            </div>
-            <div class="footer-column">
-                <h4>Legal</h4>
-                <ul>
-                    <li><a href="#">Privacy Policy</a></li>
-                    <li><a href="#">Terms of Service</a></li>
-                    <li><a href="#">Cookie Policy</a></li>
-                    <li><a href="#">Sitemap</a></li>
-                </ul>
-            </div>
+            <?php endif; ?>
+
         </div>
+
+        <!-- Bottom bar -->
         <div class="footer-bottom">
-            <div class="footer-copy">&copy; <?= date('Y') ?> Professional Portfolio Platform. All rights reserved.</div>
-            <div class="footer-links">
-                <a href="#">Privacy</a>
-                <a href="#">Terms</a>
-                <a href="#">Cookies</a>
-            </div>
+            <span class="footer-copy">&copy; <?= date('Y') ?> <?= htmlspecialchars($footerDisplayName) ?>. All rights reserved.</span>
+            <span class="footer-made">Made with <span class="footer-heart">♥</span> using Portfolify</span>
         </div>
     </div>
 </footer>
 
 <style>
+/* ── Site Footer ── */
 .site-footer {
-    background-color: var(--color-surface, #ffffff);
-    border-top: 1px solid var(--color-border, #e2e8f0);
-    padding: 4rem 0 2rem 0;
+    background-color: #0f172a;
+    color: #94a3b8;
+    padding: 3.5rem 0 0;
     margin-top: 5rem;
-    font-family: inherit;
+    font-family: var(--font-family, 'Inter', sans-serif);
 }
 
-.site-footer .container {
+.footer-inner {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 1.5rem;
 }
 
-.footer-content {
+/* Top grid */
+.footer-top {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 2.5rem;
-    margin-bottom: 3rem;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 3rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.footer-column h4 {
-    color: var(--color-text-main, #0f172a);
-    font-size: 1.1rem;
-    font-weight: 600;
-    margin-bottom: 1.25rem;
+/* Brand */
+.footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
 }
 
-.footer-column ul {
-    list-style: none;
-    padding: 0;
+.footer-logo {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    transition: color 0.2s;
+    width: fit-content;
+}
+
+.footer-logo:hover {
+    color: #818cf8;
+}
+
+.footer-tagline {
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: #64748b;
+    max-width: 300px;
     margin: 0;
 }
 
-.footer-column ul li {
-    margin-bottom: 0.75rem;
-}
-
-.footer-column a {
-    color: var(--color-text-muted, #64748b);
-    text-decoration: none;
-    font-size: 0.95rem;
-    transition: color 0.2s ease;
-}
-
-.footer-column a:hover {
-    color: var(--color-primary, #3b82f6);
-}
-
-.footer-social {
-    display: flex;
-    gap: 1rem;
-    margin-top: 1.5rem;
-}
-
-.footer-social a {
-    display: flex;
+.footer-back-link {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    background-color: var(--color-background, #f8fafc);
-    border: 1px solid var(--color-border, #e2e8f0);
-    border-radius: 50%;
-    color: var(--color-text-main, #0f172a);
-    font-size: 1.1rem;
-    transition: all 0.2s ease;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #6366f1;
+    text-decoration: none;
+    margin-top: 0.25rem;
+    transition: color 0.2s, letter-spacing 0.2s;
+    width: fit-content;
 }
 
-.footer-social a:hover {
-    background-color: var(--color-primary, #3b82f6);
-    color: white;
-    border-color: var(--color-primary, #3b82f6);
+.footer-back-link:hover {
+    color: #818cf8;
+    letter-spacing: 0.01em;
 }
 
+/* Link columns */
+.footer-col-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #e2e8f0;
+    margin: 0 0 1rem 0;
+}
+
+.footer-col-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.footer-col-list a {
+    font-size: 0.875rem;
+    color: #64748b;
+    text-decoration: none;
+    transition: color 0.15s;
+}
+
+.footer-col-list a:hover {
+    color: #e2e8f0;
+}
+
+/* Bottom bar */
 .footer-bottom {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    padding-top: 2rem;
-    border-top: 1px solid var(--color-border, #e2e8f0);
-    gap: 1rem;
+    padding: 1.25rem 0;
+    font-size: 0.8rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
 }
 
-.footer-copy {
-    color: var(--color-text-muted, #64748b);
-    font-size: 0.9rem;
+.footer-copy,
+.footer-made {
+    color: #334155;
 }
 
-.footer-bottom .footer-links {
-    display: flex;
-    gap: 1.5rem;
+.footer-heart {
+    color: #f87171;
 }
 
-.footer-bottom .footer-links a {
-    color: var(--color-text-muted, #64748b);
-    text-decoration: none;
-    font-size: 0.9rem;
-    transition: color 0.2s ease;
-}
-
-.footer-bottom .footer-links a:hover {
-    color: var(--color-primary, #3b82f6);
-}
-
+/* Responsive */
 @media (max-width: 768px) {
-    .footer-content {
-        grid-template-columns: repeat(2, 1fr);
+    .footer-top {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
     }
-    .footer-bottom {
-        flex-direction: column;
-        text-align: center;
-        justify-content: center;
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+
+    .footer-tagline {
+        max-width: 100%;
     }
 }
 
 @media (max-width: 480px) {
-    .footer-content {
+    .footer-top {
         grid-template-columns: 1fr;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        text-align: center;
     }
 }
 </style>

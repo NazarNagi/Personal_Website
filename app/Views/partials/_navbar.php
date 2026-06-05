@@ -63,8 +63,17 @@ if (!empty($portfolioUsername)) {
 <?php else: ?>
     <nav class="site-nav">
         <?php
-        $currentAction = $_GET['action'] ?? 'index';
-        $isHomeActive = ($currentAction === 'index' || empty($_GET['action']));
+        // Detect current section from ?url=username/subPage (portfolio routes)
+        $currentSection = '';
+        if (isset($_GET['url'])) {
+            $urlSegments = explode('/', trim($_GET['url'], '/'));
+            $currentSection = $urlSegments[1] ?? ''; // e.g. 'blogs', 'projects', etc.
+        } elseif (isset($_GET['action'])) {
+            // Fallback for legacy ?action= routes
+            $currentSection = $_GET['action'];
+        }
+
+        $isHomeActive = ($currentSection === '');
 
         // Try to get username for initials
         $displayName = !empty($portfolioUsername) ? ucfirst($portfolioUsername) : "John Doe";
@@ -92,7 +101,7 @@ if (!empty($portfolioUsername)) {
                 Home
             </a>
             <a href="<?= frontControllerUrl(['url' => $portfolioUsername . '/blogs']) ?>"
-                class="nav-link <?= $currentAction === 'blogs' ? 'active' : '' ?>">
+                class="nav-link <?= $currentSection === 'blogs' ? 'active' : '' ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -101,7 +110,7 @@ if (!empty($portfolioUsername)) {
                 Blog
             </a>
             <a href="<?= frontControllerUrl(['url' => $portfolioUsername . '/projects']) ?>"
-                class="nav-link <?= $currentAction === 'projects' ? 'active' : '' ?>">
+                class="nav-link <?= $currentSection === 'projects' ? 'active' : '' ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -110,7 +119,7 @@ if (!empty($portfolioUsername)) {
                 Projects
             </a>
             <a href="<?= frontControllerUrl(['url' => $portfolioUsername . '/courses']) ?>"
-                class="nav-link <?= $currentAction === 'courses' ? 'active' : '' ?>">
+                class="nav-link <?= $currentSection === 'courses' ? 'active' : '' ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -119,7 +128,7 @@ if (!empty($portfolioUsername)) {
                 Courses
             </a>
             <a href="<?= frontControllerUrl(['url' => $portfolioUsername . '/certifications']) ?>"
-                class="nav-link <?= $currentAction === 'certifications' ? 'active' : '' ?>">
+                class="nav-link <?= $currentSection === 'certifications' ? 'active' : '' ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round"
