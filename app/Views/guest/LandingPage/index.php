@@ -160,15 +160,23 @@ if ($fullName && $fullName !== 'John Doe') {
             margin-bottom: 1.25rem;
         }
 
+        .updates-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 4rem;
+        }
+
         .update-card {
             background: var(--color-surface);
             border: 1px solid var(--color-border);
             border-radius: 0.75rem;
-            padding: 1.5rem;
+            padding: 1.25rem;
+            text-decoration: none;
+            color: inherit;
             display: flex;
-            align-items: flex-start;
-            gap: 1.25rem;
-            margin-bottom: 1rem;
+            flex-direction: column;
+            gap: 0.75rem;
             transition: all 0.3s ease;
         }
 
@@ -177,8 +185,45 @@ if ($fullName && $fullName !== 'John Doe') {
             border-color: #cbd5e1;
         }
 
+        .update-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .update-date {
+            color: #94a3b8;
+            font-size: 0.78rem;
+            white-space: nowrap;
+        }
+
+        .update-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--color-text-main);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .update-desc {
+            color: var(--color-text-muted);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin: 0;
+        }
+
         @media (max-width: 768px) {
             .overview-grid {
+                grid-template-columns: 1fr;
+            }
+            .updates-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -279,7 +324,11 @@ if ($fullName && $fullName !== 'John Doe') {
             require_once __DIR__ . '/../../../Models/ModelsRepository/ProjectRepository.php';
             require_once __DIR__ . '/../../../Models/ModelsRepository/BlogRepository.php';
             require_once __DIR__ . '/../../../Models/ModelsRepository/PostRepository.php';
+            require_once __DIR__ . '/../../../Models/ModelsRepository/CertificationRepository.php';
+            require_once __DIR__ . '/../../../Models/ModelsRepository/CourseRepository.php';
+            require_once __DIR__ . '/../../../Models/ModelsRepository/LectureRepository.php';
 
+            // Projects
             $projectRepo = new ProjectRepository($pdo);
             $latestProjects = $projectRepo->findAllActive(3, 0, $userId);
             foreach ($latestProjects as $project) {
@@ -294,6 +343,7 @@ if ($fullName && $fullName !== 'John Doe') {
                 ];
             }
 
+            // Blog Posts
             $blogRepo = new BlogRepository($pdo);
             $postRepo = new PostRepository($pdo);
             $userBlogs = $blogRepo->findPublishedByUser($userId);
@@ -312,35 +362,80 @@ if ($fullName && $fullName !== 'John Doe') {
                 }
             }
 
+            // Certifications
+            $certRepo = new CertificationRepository($pdo);
+            $latestCerts = $certRepo->findActiveByUser($userId);
+            foreach (array_slice($latestCerts, 0, 3) as $cert) {
+                $latestUpdates[] = [
+                    'type' => 'certification',
+                    'title' => 'Certification: ' . htmlspecialchars($cert->getName()),
+                    'description' => htmlspecialchars($cert->getIssuingOrganization()) . ' — Issued ' . (new DateTime($cert->getIssueDate()))->format('M Y'),
+                    'date' => $cert->getCreatedAt(),
+                    'url' => '/PHP/Personal_Website/public/index.php?action=certification_show&id=' . $cert->getCertId(),
+                    'icon_class' => 'icon-purple',
+                    'icon_svg' => '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0" /></svg>'
+                ];
+            }
+
+            // Courses
+            $courseRepo = new CourseRepository($pdo);
+            $latestCourses = $courseRepo->findPublished(3, 0, $userId);
+            foreach ($latestCourses as $course) {
+                $latestUpdates[] = [
+                    'type' => 'course',
+                    'title' => 'New Course: ' . htmlspecialchars($course->getTitle()),
+                    'description' => strip_tags(substr($course->getDescription() ?? '', 0, 120)) . '...',
+                    'date' => $course->getCreatedAt(),
+                    'url' => '/PHP/Personal_Website/public/index.php?action=course_show&id=' . $course->getCourseId(),
+                    'icon_class' => 'icon-blue',
+                    'icon_svg' => '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" /></svg>'
+                ];
+            }
+
+            // Lectures
+            $lectureRepo = new LectureRepository($pdo);
+            $latestLectures = $lectureRepo->findLecturesByUser($userId);
+            foreach (array_slice($latestLectures, 0, 3) as $lecture) {
+                $latestUpdates[] = [
+                    'type' => 'lecture',
+                    'title' => 'New Lecture: ' . htmlspecialchars($lecture->getTitle()),
+                    'description' => strip_tags(substr($lecture->getContent() ?? '', 0, 120)) . '...',
+                    'date' => $lecture->getCreatedAt(),
+                    'url' => '/PHP/Personal_Website/public/index.php?action=lecture_show&id=' . $lecture->getLectureId(),
+                    'icon_class' => 'icon-green',
+                    'icon_svg' => '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z" /></svg>'
+                ];
+            }
+
             usort($latestUpdates, function($a, $b) {
                 return strtotime($b['date']) - strtotime($a['date']);
             });
-            $latestUpdates = array_slice($latestUpdates, 0, 3);
+            $latestUpdates = array_slice($latestUpdates, 0, 4);
         }
         ?>
 
         <?php if (!empty($latestUpdates)): ?>
-            <?php foreach ($latestUpdates as $update): ?>
-                <a href="<?= htmlspecialchars($update['url']) ?>" class="update-card" style="text-decoration:none; color:inherit;">
-                    <div class="overview-icon <?= $update['icon_class'] ?>" style="margin-bottom:0; flex-shrink:0;">
-                        <?= $update['icon_svg'] ?>
-                    </div>
-                    <div>
-                        <h3 style="font-size: 1.05rem; font-weight: 600; color: var(--color-text-main); margin-bottom:0.25rem;">
-                            <?= $update['title'] ?></h3>
-                        <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-bottom: 0.5rem;">
-                            <?= $update['description'] ?></p>
-                        <div style="color: #94a3b8; font-size: 0.85rem;">
-                            <?php 
-                                $date = new DateTime($update['date']);
-                                echo $date->format('F j, Y'); 
-                            ?>
+            <div class="updates-grid">
+                <?php foreach ($latestUpdates as $update): ?>
+                    <a href="<?= htmlspecialchars($update['url']) ?>" class="update-card">
+                        <div class="update-card-top">
+                            <div class="overview-icon <?= $update['icon_class'] ?>" style="margin-bottom:0; flex-shrink:0;">
+                                <?= $update['icon_svg'] ?>
+                            </div>
+                            <span class="update-date">
+                                <?php
+                                    $date = new DateTime($update['date']);
+                                    echo $date->format('M j, Y');
+                                ?>
+                            </span>
                         </div>
-                    </div>
-                </a>
-            <?php endforeach; ?>
+                        <h3 class="update-title"><?= $update['title'] ?></h3>
+                        <p class="update-desc"><?= $update['description'] ?></p>
+                    </a>
+                <?php endforeach; ?>
+            </div>
         <?php else: ?>
-            <div class="update-card">
+            <div class="update-card" style="grid-column: 1 / -1;">
                 <p style="color: var(--color-text-muted); font-size: 0.95rem;">No recent updates available.</p>
             </div>
         <?php endif; ?>

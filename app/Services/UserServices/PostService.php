@@ -66,8 +66,12 @@ class PostService
             $post->setPostStatus((int)$data['post_status']);
         }
         
-        if (isset($data['published_at'])) {
+        // Handle published_at date
+        if (!empty($data['published_at'])) {
             $post->setPublishedAt($data['published_at']);
+        } elseif ($post->getPublishState() === 'published') {
+            // Auto-set publish date if publishing without an explicit date
+            $post->setPublishedAt(date('Y-m-d H:i:s'));
         }
 
         $success = $this->postRepository->createPost($post);
@@ -98,6 +102,18 @@ class PostService
 
         if (isset($data['post_status'])) {
             $post->setPostStatus((int)$data['post_status']);
+        }
+
+        // Handle published_at date
+        if (!empty($data['published_at'])) {
+            // User explicitly set a publish date via the form
+            $post->setPublishedAt($data['published_at']);
+        } elseif ($post->getPublishState() === 'published' && !$post->getPublishedAt()) {
+            // Switching to published without a date — auto-set to now
+            $post->setPublishedAt(date('Y-m-d H:i:s'));
+        } elseif ($post->getPublishState() === 'draft') {
+            // Switched back to draft — clear the publish date
+            $post->setPublishedAt(null);
         }
 
         $success = $this->postRepository->updatePost($postId, $post);
