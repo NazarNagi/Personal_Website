@@ -88,7 +88,11 @@ if (!empty($portfolioUsername)) {
         }
         ?>
         <a href="<?= htmlspecialchars($portfolioBaseUrl) ?>" class="nav-brand">
-            <div class="nav-brand-icon"><?= htmlspecialchars($initials) ?></div>
+            <?php if (isset($navbarLogo) && $navbarLogo): ?>
+                <img src="/PHP/Personal_Website<?= htmlspecialchars($navbarLogo->getFileUrl()) ?>" alt="<?= htmlspecialchars($displayName) ?> Logo" style="height: 32px; width: auto; object-fit: contain; margin-right: 8px;">
+            <?php else: ?>
+                <div class="nav-brand-icon"><?= htmlspecialchars($initials) ?></div>
+            <?php endif; ?>
             <?= htmlspecialchars($displayName) ?>
         </a>
         <div class="nav-links">

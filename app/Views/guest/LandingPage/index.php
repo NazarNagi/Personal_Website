@@ -823,23 +823,26 @@ if ($fullName && $fullName !== 'John Doe') {
             <div class="container github-section">
                 <h2 class="section-title" style="margin-bottom: 2rem;">GitHub <span>Overview</span></h2>
 
+                <?php $githubUsername = (isset($profile) && $profile && $profile->getGithubUsername()) ? $profile->getGithubUsername() : null; ?>
+                
+                <?php if ($githubUsername): ?>
                 <div class="github-container">
                     <!-- Profile Header -->
                     <div class="profile-header">
                         <div class="profile-avatar">
-                            <img src="https://avatars.githubusercontent.com/<?= htmlspecialchars($username) ?>"
-                                onerror="this.style.display='none'" alt="<?= htmlspecialchars($username) ?>" />
+                            <img src="https://avatars.githubusercontent.com/<?= htmlspecialchars($githubUsername) ?>"
+                                onerror="this.style.display='none'" alt="<?= htmlspecialchars($githubUsername) ?>" />
                         </div>
                         <div class="profile-info">
                             <h2 class="profile-name"><?= htmlspecialchars($fullName) ?></h2>
-                            <h3 class="profile-username"><?= htmlspecialchars($username) ?></h3>
+                            <h3 class="profile-username"><?= htmlspecialchars($githubUsername) ?></h3>
                             <p class="profile-bio"><?= htmlspecialchars($jobTitle) ?></p>
 
                             <div class="profile-stats">
                                 <span>👥 View full connections and stats on GitHub</span>
                             </div>
 
-                            <a href="https://github.com/<?= htmlspecialchars($username) ?>" target="_blank" class="btn"
+                            <a href="https://github.com/<?= htmlspecialchars($githubUsername) ?>" target="_blank" class="btn"
                                 style="background: var(--color-primary); color: white; padding: 0.5rem 1.5rem; border-radius: 0.5rem; text-decoration: none; font-weight: 500; display: inline-block; margin-top: 0.5rem;">
                                 View Profile
                             </a>
@@ -849,20 +852,25 @@ if ($fullName && $fullName !== 'John Doe') {
                     <div class="contribution-box">
                         <h3>📊 Contribution Graph</h3>
                         <div class="contribution-chart">
-                            <img src="https://ghchart.rshah.org/<?= htmlspecialchars($username) ?>"
-                                alt="<?= htmlspecialchars($username) ?>'s GitHub Contribution Chart"
+                            <img src="https://ghchart.rshah.org/<?= htmlspecialchars($githubUsername) ?>"
+                                alt="<?= htmlspecialchars($githubUsername) ?>'s GitHub Contribution Chart"
                                 onerror="this.parentElement.innerHTML='<p class=\'chart-caption\'>GitHub chart unavailable for this username.</p>'" />
                         </div>
                         <p class="chart-caption">Contribution activity for the past year (via GitHub)</p>
                     </div>
                     <div style="margin-top: 1.5rem;">
-                        <a href="https://github.com/<?= htmlspecialchars($username) ?>?tab=repositories" target="_blank"
+                        <a href="https://github.com/<?= htmlspecialchars($githubUsername) ?>?tab=repositories" target="_blank"
                             class="btn"
                             style="background: var(--color-surface); color: var(--color-text-main); border: 1px solid var(--color-border); padding: 0.5rem 1rem; border-radius: 0.5rem; text-decoration: none; font-size: 0.9rem; transition: all 0.2s;">
                             View all repositories →
                         </a>
                     </div>
                 </div>
+                <?php else: ?>
+                    <div class="github-container" style="text-align: center;">
+                        <p style="color: var(--color-text-muted);">GitHub profile is not linked yet.</p>
+                    </div>
+                <?php endif; ?>
             </div>
         </section>
 

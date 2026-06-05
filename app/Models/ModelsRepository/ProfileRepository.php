@@ -25,6 +25,7 @@ class ProfileRepository
             $row['title'],
             $row['about_info'],
             $row['contact_email'],
+            $row['github_username'],
             $row['id'],
             $row['created_at'],
             $row['updated_at']
@@ -34,12 +35,13 @@ class ProfileRepository
     public function createOrUpdateProfile(Profile $profile)
     {
         // UPSERT logic using ON DUPLICATE KEY UPDATE
-        $sql = "INSERT INTO Profile (user_id, title, about_info, contact_email) 
-                VALUES (:user_id, :title, :about_info, :contact_email)
+        $sql = "INSERT INTO Profile (user_id, title, about_info, contact_email, github_username) 
+                VALUES (:user_id, :title, :about_info, :contact_email, :github_username)
                 ON DUPLICATE KEY UPDATE 
                 title = VALUES(title), 
                 about_info = VALUES(about_info), 
-                contact_email = VALUES(contact_email)";
+                contact_email = VALUES(contact_email),
+                github_username = VALUES(github_username)";
 
         $stmt = $this->db->prepare($sql);
 
@@ -47,7 +49,8 @@ class ProfileRepository
             'user_id' => $profile->getUserId(),
             'title' => $profile->getTitle(),
             'about_info' => $profile->getAboutInfo(),
-            'contact_email' => $profile->getContactEmail()
+            'contact_email' => $profile->getContactEmail(),
+            'github_username' => $profile->getGithubUsername()
         ]);
     }
 }

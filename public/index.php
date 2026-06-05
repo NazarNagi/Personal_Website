@@ -339,8 +339,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 $profileRepo = new ProfileRepository($pdo);
                 $profile = $profileRepo->findByUserId($userId);
 
-                // Load profile photo if one has been uploaded
+                // Load profile photo and navbar logo if they have been uploaded
                 $profilePhoto = null;
+                $navbarLogo = null;
                 if ($profile) {
                     $mediaRepo    = new MediaRepository($pdo);
                     $pivotRepo    = new PivotRepository($pdo);
@@ -348,7 +349,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                     foreach ($profilePivots as $pp) {
                         if ($pp->getMediaRole() === 'profile_photo') {
                             $profilePhoto = $mediaRepo->findById($pp->getMediaId());
-                            break;
+                        } elseif ($pp->getMediaRole() === 'navbar_logo') {
+                            $navbarLogo = $mediaRepo->findById($pp->getMediaId());
                         }
                     }
                 }

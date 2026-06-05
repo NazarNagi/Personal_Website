@@ -402,6 +402,18 @@ class PivotRepository
         ]);
     }
 
+    public function detachMediaFromProfileByRole($profileId, $mediaRole)
+    {
+        $sql = 'DELETE FROM entity_media WHERE entity_id = :entityId AND entity_type = :entityType AND role = :role';
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([
+            ':entityId'   => $profileId,
+            ':entityType' => 'profile',
+            ':role'       => $mediaRole
+        ]);
+    }
+
     // listProfileMedia(profileId)
     public function listProfileMedia($profileId)
     {

@@ -23,13 +23,14 @@ class ProfileService
         $title         = trim($data['title'] ?? '');
         $about_info    = trim($data['about_info'] ?? '');
         $contact_email = trim($data['contact_email'] ?? '');
+        $github_username = trim($data['github_username'] ?? '');
 
         // Basic validation
         if ($contact_email !== '' && !filter_var($contact_email, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException("Invalid contact email format.");
         }
 
-        $profile = new Profile($user_id, $title, $about_info, $contact_email);
+        $profile = new Profile($user_id, $title, $about_info, $contact_email, $github_username);
         $success = $this->profileRepository->createOrUpdateProfile($profile);
 
         if (!$success) {
@@ -52,12 +53,21 @@ class ProfileService
         }
 
         if (!empty($files['profile_photo']) && $files['profile_photo']['error'] === UPLOAD_ERR_OK) {
-            // Replace any existing photo: detach all, then attach the new one
-            $this->pivotRepository->detachAllMediaFromProfile($profileId);
+            // Replace any existing photo: detach specific role, then attach the new one
+            $this->pivotRepository->detachMediaFromProfileByRole($profileId, 'profile_photo');
 
             $media = $this->mediaService->uploadMedia($files['profile_photo']);
             if ($media) {
                 $this->pivotRepository->attachMediaToProfile($profileId, $media->getMediaId(), 'profile_photo');
+            }
+        }
+
+        if (!empty($files['navbar_logo']) && $files['navbar_logo']['error'] === UPLOAD_ERR_OK) {
+            $this->pivotRepository->detachMediaFromProfileByRole($profileId, 'navbar_logo');
+
+            $media = $this->mediaService->uploadMedia($files['navbar_logo']);
+            if ($media) {
+                $this->pivotRepository->attachMediaToProfile($profileId, $media->getMediaId(), 'navbar_logo');
             }
         }
     }

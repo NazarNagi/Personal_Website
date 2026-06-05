@@ -125,6 +125,13 @@
                                     style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;" required>
                             </div>
                             <div style="margin-bottom: 25px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">GitHub Username</label>
+                                <input type="text" name="github_username" value="<?= $profile ? htmlspecialchars($profile->getGithubUsername() ?? '') : '' ?>"
+                                    placeholder="e.g. torvalds"
+                                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+                                <small style="color: #6c757d;">Your GitHub handle, used to link repositories on your landing page.</small>
+                            </div>
+                            <div style="margin-bottom: 25px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Profile Photo</label>
                                 <?php if ($dashProfilePhoto): ?>
                                     <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 15px;">
@@ -134,6 +141,31 @@
                                     </div>
                                 <?php endif; ?>
                                 <input type="file" name="profile_photo" accept="image/*"
+                                    style="width: 100%; padding: 10px; border: 1px dashed #ccc; border-radius: 4px; box-sizing: border-box;">
+                                <small style="color: #6c757d;">Accepted: JPG, PNG, GIF, WebP. Max 10 MB.</small>
+                            </div>
+                            <div style="margin-bottom: 25px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Navbar Logo</label>
+                                <?php
+                                $dashNavbarLogo = null;
+                                if ($profile) {
+                                    $dashPivots2 = $pivDash->listProfileMedia($profile->getId());
+                                    foreach ($dashPivots2 as $dp2) {
+                                        if ($dp2->getMediaRole() === 'navbar_logo') {
+                                            $dashNavbarLogo = $mediaDash->findById($dp2->getMediaId());
+                                            break;
+                                        }
+                                    }
+                                }
+                                ?>
+                                <?php if ($dashNavbarLogo): ?>
+                                    <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 15px;">
+                                        <img src="/PHP/Personal_Website<?= htmlspecialchars($dashNavbarLogo->getFileUrl()) ?>" alt="Current Navbar Logo"
+                                            style="max-width: 150px; max-height: 80px; object-fit: contain; border: 1px solid #ccc; background: #f9f9f9; padding: 5px;">
+                                        <span style="color: #6c757d; font-size: 0.9rem;">Current logo — upload a new one to replace it.</span>
+                                    </div>
+                                <?php endif; ?>
+                                <input type="file" name="navbar_logo" accept="image/*"
                                     style="width: 100%; padding: 10px; border: 1px dashed #ccc; border-radius: 4px; box-sizing: border-box;">
                                 <small style="color: #6c757d;">Accepted: JPG, PNG, GIF, WebP. Max 10 MB.</small>
                             </div>
