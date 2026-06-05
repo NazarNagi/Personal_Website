@@ -39,11 +39,18 @@ $gradientClasses = ['bg-gradient-blue', 'bg-gradient-purple', 'bg-gradient-orang
                     <?php
                     // Assign a gradient cyclically based on index
                     $gradientClass = $gradientClasses[$index % count($gradientClasses)];
+                    $coverMedia = isset($projectCovers) && isset($projectCovers[$project->getProjectId()]) ? $projectCovers[$project->getProjectId()] : null;
                     ?>
                     <a href="<?php echo frontControllerUrl(['action' => 'project_show', 'id' => $project->getProjectId()]); ?>"
                         class="card">
-                        <div class="card-cover <?= $gradientClass ?>">
-                        </div>
+                        <?php if ($coverMedia): ?>
+                            <div class="card-cover">
+                                <img src="/PHP/Personal_Website<?= htmlspecialchars($coverMedia->getFileUrl()) ?>" alt="<?= htmlspecialchars($project->getName()) ?> Cover" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                            </div>
+                        <?php else: ?>
+                            <div class="card-cover <?= $gradientClass ?>">
+                            </div>
+                        <?php endif; ?>
                         <div class="card-body">
                             <h2 class="card-title"><?php echo htmlspecialchars($project->getName()); ?></h2>
                             <p class="card-desc">

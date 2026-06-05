@@ -40,6 +40,23 @@ class UserSiteController
         $limit = 20;
         $offset = 0;
         $projects = $this->projectRepository->findAllActive($limit, $offset, $userId);
+
+        $projectCovers = [];
+        if ($this->pivotRepository && $this->mediaRepository) {
+            foreach ($projects as $project) {
+                $pivots = $this->pivotRepository->listProjectMedia($project->getProjectId());
+                foreach ($pivots as $pivot) {
+                    if ($pivot->getMediaRole() === 'main_cover') {
+                        $media = $this->mediaRepository->findById($pivot->getMediaId());
+                        if ($media) {
+                            $projectCovers[$project->getProjectId()] = $media;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+
         require_once __DIR__ . '/../../Views/guest/Projects/index.php';
     }
 
@@ -182,6 +199,31 @@ class UserSiteController
         $limit = 20;
         $offset = 0;
         $courses = $this->courseRepository->findPublished($limit, $offset, $userId);
+
+        $lectureCounts = [];
+        if ($this->lectureRepository) {
+            foreach ($courses as $course) {
+                $lectures = $this->lectureRepository->findByCourse($course->getCourseId());
+                $lectureCounts[$course->getCourseId()] = count($lectures);
+            }
+        }
+
+        $courseCovers = [];
+        if ($this->pivotRepository && $this->mediaRepository) {
+            foreach ($courses as $course) {
+                $pivots = $this->pivotRepository->listCourseMedia($course->getCourseId());
+                foreach ($pivots as $pivot) {
+                    if ($pivot->getIsThumbnail() == 1) {
+                        $media = $this->mediaRepository->findById($pivot->getMediaId());
+                        if ($media) {
+                            $courseCovers[$course->getCourseId()] = $media;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+
         require_once __DIR__ . '/../../Views/guest/Courses/index.php';
     }
 

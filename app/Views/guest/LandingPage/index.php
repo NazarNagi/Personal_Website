@@ -708,11 +708,21 @@ if ($fullName && $fullName !== 'John Doe') {
                         ];
                     }
 
-                    // Blog Posts
+                    // Blogs & Posts
                     $blogRepo = new BlogRepository($pdo);
                     $postRepo = new PostRepository($pdo);
                     $userBlogs = $blogRepo->findPublishedByUser($userId);
                     foreach ($userBlogs as $blog) {
+                        $latestUpdates[] = [
+                            'type' => 'blog',
+                            'title' => 'New Blog: ' . htmlspecialchars($blog->getTitle()),
+                            'description' => strip_tags(substr($blog->getDescription(), 0, 120)) . '...',
+                            'date' => $blog->getCreatedAt(),
+                            'url' => '/PHP/Personal_Website/public/index.php?action=blog_show&id=' . $blog->getBlogId(),
+                            'icon_class' => 'icon-blue',
+                            'icon_svg' => '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>'
+                        ];
+
                         $posts = $postRepo->findPublishedByBlogId($blog->getBlogId(), 3, 0);
                         foreach ($posts as $post) {
                             $latestUpdates[] = [

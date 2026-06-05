@@ -9,13 +9,13 @@
     --color-text-muted: #64748b;
     --color-primary: #3b82f6;
     --color-primary-light: #eff6ff;
-    
+
     --color-border: #e2e8f0;
-    
+
     /* Tag Colors */
     --tag-bg: #f1f5f9;
     --tag-text: #475569;
-    
+
     /* Card Gradients & Colors */
     --gradient-blue: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
     --gradient-purple: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
@@ -23,15 +23,15 @@
     --gradient-green: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);
     --gradient-yellow: linear-gradient(135deg, #eab308 0%, #f97316 100%);
     --gradient-dark: linear-gradient(135deg, #334155 0%, #0f172a 100%);
-    
+
     /* Typography */
     --font-family: 'Inter', sans-serif;
-    
+
     /* Shadows */
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    
+
     /* Border Radius */
     --radius-md: 0.5rem;
     --radius-lg: 0.75rem;
@@ -200,12 +200,29 @@ a {
 }
 
 /* Standard Gradients for card covers */
-.bg-gradient-blue { background: var(--gradient-blue); }
-.bg-gradient-purple { background: var(--gradient-purple); }
-.bg-gradient-orange { background: var(--gradient-orange); }
-.bg-gradient-green { background: var(--gradient-green); }
-.bg-gradient-yellow { background: var(--gradient-yellow); }
-.bg-gradient-dark { background: var(--gradient-dark); }
+.bg-gradient-blue {
+    background: var(--gradient-blue);
+}
+
+.bg-gradient-purple {
+    background: var(--gradient-purple);
+}
+
+.bg-gradient-orange {
+    background: var(--gradient-orange);
+}
+
+.bg-gradient-green {
+    background: var(--gradient-green);
+}
+
+.bg-gradient-yellow {
+    background: var(--gradient-yellow);
+}
+
+.bg-gradient-dark {
+    background: var(--gradient-dark);
+}
 
 .play-button {
     width: 48px;
@@ -432,9 +449,17 @@ a {
 }
 
 /* Utilities */
-.mb-2 { margin-bottom: 0.5rem; }
-.mb-4 { margin-bottom: 1rem; }
-.mt-4 { margin-top: 1rem; }
+.mb-2 {
+    margin-bottom: 0.5rem;
+}
+
+.mb-4 {
+    margin-bottom: 1rem;
+}
+
+.mt-4 {
+    margin-top: 1rem;
+}
 
 /* Reading Views (show.php) */
 .container-reading {
@@ -494,14 +519,56 @@ a {
     margin-bottom: 4rem;
 }
 
-.content-body p { margin-bottom: 1.5rem; }
-.content-body h2 { font-size: 1.75rem; margin-top: 2.5rem; margin-bottom: 1rem; }
-.content-body h3 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; }
-.content-body ul, .content-body ol { margin-bottom: 1.5rem; padding-left: 1.5rem; }
-.content-body li { margin-bottom: 0.5rem; }
-.content-body pre { background: #1e293b; color: #f8fafc; padding: 1.25rem; border-radius: var(--radius-md); overflow-x: auto; margin-bottom: 1.5rem; font-size: 0.9rem; }
-.content-body blockquote { border-left: 4px solid var(--color-border); padding-left: 1.25rem; font-style: italic; color: var(--color-text-muted); margin-bottom: 1.5rem; }
-.content-body img { max-width: 100%; border-radius: var(--radius-md); border: 1px solid var(--color-border); margin-bottom: 1.5rem; }
+.content-body p {
+    margin-bottom: 1.5rem;
+}
+
+.content-body h2 {
+    font-size: 1.75rem;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.content-body h3 {
+    font-size: 1.5rem;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+}
+
+.content-body ul,
+.content-body ol {
+    margin-bottom: 1.5rem;
+    padding-left: 1.5rem;
+}
+
+.content-body li {
+    margin-bottom: 0.5rem;
+}
+
+.content-body pre {
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+.content-body blockquote {
+    border-left: 4px solid var(--color-border);
+    padding-left: 1.25rem;
+    font-style: italic;
+    color: var(--color-text-muted);
+    margin-bottom: 1.5rem;
+}
+
+.content-body img {
+    max-width: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    margin-bottom: 1.5rem;
+}
 
 /* Buttons */
 .btn {
@@ -552,7 +619,7 @@ a {
         flex-wrap: wrap;
         padding: 1rem;
     }
-    
+
     .nav-links {
         order: 3;
         width: 100%;
@@ -565,11 +632,11 @@ a {
         flex-direction: column;
         gap: 1rem;
     }
-    
+
     .card-horizontal-meta {
         align-self: flex-start;
     }
-    
+
     .cert-card {
         flex-direction: column;
         gap: 1rem;

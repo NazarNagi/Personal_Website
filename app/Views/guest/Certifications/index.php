@@ -56,12 +56,7 @@ if (!function_exists('assetUrl')) {
                                         <?php echo htmlspecialchars($cert->getIssueDate() ? date('F Y', strtotime($cert->getIssueDate())) : 'N/A'); ?>
                                     </div>
                                 </div>
-                                <div class="cert-id">
-                                    <?php
-                                    $orgAbbr = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $cert->getIssuingOrganization() ?? 'ORG'), 0, 3));
-                                    echo htmlspecialchars($orgAbbr . '-' . date('Y', strtotime($cert->getIssueDate() ?? 'now')) . '-' . rand(10000, 99999));
-                                    ?>
-                                </div>
+
                                 <div>
                                     <span class="verify-link" style="color: var(--color-primary); font-weight: 500;">
                                         View Details &rarr;
