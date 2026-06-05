@@ -82,7 +82,7 @@ Personal_Website/
 ├── public/
 │   ├── index.php           # Front controller — all HTTP traffic goes here
 │   └── uploads/            # Uploaded media files
-└── composer.json
+└── .env                    # Environment variables
 ```
 
 ---
@@ -171,7 +171,6 @@ All HTTP requests are handled by a **single front controller** at `public/index.
 - PHP >= 7.4
 - MySQL / MariaDB
 - Apache with `mod_rewrite` enabled (XAMPP recommended)
-- Composer
 
 ### Steps
 
@@ -181,12 +180,7 @@ All HTTP requests are handled by a **single front controller** at `public/index.
    cd Personal_Website
    ```
 
-2. **Install dependencies**
-   ```bash
-   composer install
-   ```
-
-3. **Configure the database**
+2. **Configure the database**
    - Create a MySQL database (e.g. `pw_db`).
    - Import the schema:
      ```bash
@@ -212,14 +206,17 @@ All HTTP requests are handled by a **single front controller** at `public/index.
 
 ## 📦 Dependencies
 
-| Package | Purpose |
+This project uses only **built-in PHP extensions** — no external packages or frameworks:
+
+| Extension | Purpose |
 |---|---|
 | `ext-pdo` | Database access via PDO |
 | `ext-session` | PHP session management |
 | `ext-json` | JSON encoding/decoding |
 | `ext-mbstring` | Multibyte string handling |
 | `ext-ctype` | Character type functions |
-| `swiftmailer/swiftmailer` | Email sending (contact form) |
+
+All dependencies are standard PHP extensions that come with most PHP installations.
 
 ---
 
