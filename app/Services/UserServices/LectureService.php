@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../../Models/ModelsRepository/LectureRepository.php';
 require_once __DIR__ . '/../../Models/ModelsRepository/CourseRepository.php';
 require_once __DIR__ . '/../../Models/Lecture.php';
+require_once __DIR__ . '/SanitizerService.php';
 
 class LectureService
 {
@@ -186,7 +187,7 @@ class LectureService
         }
         $sanitized['title'] = trim(strip_tags($data['title']));
 
-        $sanitized['content'] = isset($data['content']) ? trim($data['content']) : null;
+        $sanitized['content'] = isset($data['content']) ? SanitizerService::cleanHtml($data['content']) : null;
 
         $sanitized['order_index'] = isset($data['order_index']) ? (int)$data['order_index'] : 0;
 

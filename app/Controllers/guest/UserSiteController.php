@@ -176,6 +176,7 @@ class UserSiteController
 
         $featuredMedia = null;
         $inlineImages = [];
+        $mentionedProjects = [];
         if ($this->pivotRepository && $this->mediaRepository) {
             $pivots = $this->pivotRepository->listPostMedia($id);
             foreach ($pivots as $pivot) {
@@ -186,6 +187,14 @@ class UserSiteController
                     } else {
                         $inlineImages[] = $media;
                     }
+                }
+            }
+            
+            $mentions = $this->pivotRepository->listMentionedProjects($id);
+            foreach ($mentions as $m) {
+                $project = $this->projectRepository->findById($m->getProjectId());
+                if ($project) {
+                    $mentionedProjects[] = $project;
                 }
             }
         }

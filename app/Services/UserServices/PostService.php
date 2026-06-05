@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../../Models/ModelsRepository/PostRepository.php';
 require_once __DIR__ . '/../../Models/ModelsRepository/BlogRepository.php';
 require_once __DIR__ . '/../../Models/Post.php';
+require_once __DIR__ . '/SanitizerService.php';
 
 class PostService
 {
@@ -82,6 +83,12 @@ class PostService
 
         $this->handlePostMediaUploads($post->getPostId(), $files);
 
+        if ($this->pivotRepository && isset($data['mentioned_projects']) && is_array($data['mentioned_projects'])) {
+            foreach ($data['mentioned_projects'] as $projectId) {
+                $this->pivotRepository->mentionProjectInPost($post->getPostId(), (int)$projectId);
+            }
+        }
+
         return $post;
     }
 
@@ -135,6 +142,15 @@ class PostService
             }
         }
         $this->handlePostMediaUploads($postId, $files);
+
+        if ($this->pivotRepository) {
+            $this->pivotRepository->unmentionAllProjectsFromPost($postId);
+            if (isset($data['mentioned_projects']) && is_array($data['mentioned_projects'])) {
+                foreach ($data['mentioned_projects'] as $projectId) {
+                    $this->pivotRepository->mentionProjectInPost($postId, (int)$projectId);
+                }
+            }
+        }
 
         return $post;
     }
@@ -210,7 +226,7 @@ class PostService
             throw new InvalidArgumentException('Post content is required.');
         }
         // Basic sanitization for content, assuming a rich text editor might be used, we might want to allow some HTML, but let's assume we clean it up or allow it
-        $sanitized['content'] = trim($data['content']);
+        $sanitized['content'] = SanitizerService::cleanHtml($data['content']);
 
         // Handle Slug
         $slug = !empty($data['slug']) ? $data['slug'] : $sanitized['title'];

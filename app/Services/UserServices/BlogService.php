@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../../Models/ModelsRepository/BlogRepository.php';
 require_once __DIR__ . '/../../Models/Blog.php';
+require_once __DIR__ . '/SanitizerService.php';
 
 class BlogService
 {
@@ -122,7 +123,7 @@ class BlogService
         }
 
         $sanitized['title'] = trim(strip_tags($data['title']));
-        $sanitized['description'] = isset($data['description']) ? trim($data['description']) : null;
+        $sanitized['description'] = isset($data['description']) ? SanitizerService::cleanHtml($data['description']) : null;
 
         // Verification for updates
         if (!empty($data['blog_id'])) {

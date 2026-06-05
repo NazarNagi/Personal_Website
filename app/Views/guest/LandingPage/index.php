@@ -578,7 +578,7 @@ if ($fullName && $fullName !== 'John Doe') {
                     <h2 class="section-title">About <span>ME</span></h2>
                     <h3><?= $jobTitle ?></h3>
                     <p>
-                        <?= nl2br($bio) ?>
+                        <?= $bio ?>
                     </p>
                     <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
                         <?php if (isset($profile) && $profile->getContactEmail()): ?>

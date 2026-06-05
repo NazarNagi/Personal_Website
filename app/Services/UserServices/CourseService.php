@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../../Models/ModelsRepository/CourseRepository.php';
 require_once __DIR__ . '/../../Models/Course.php';
+require_once __DIR__ . '/SanitizerService.php';
 
 class CourseService
 {
@@ -128,7 +129,7 @@ class CourseService
         }
 
         $sanitized['title'] = trim(strip_tags($data['title']));
-        $sanitized['description'] = isset($data['description']) ? trim($data['description']) : null;
+        $sanitized['description'] = isset($data['description']) ? SanitizerService::cleanHtml($data['description']) : null;
 
         if (!empty($data['course_id'])) {
             $course = $this->courseRepository->findById((int)$data['course_id']);

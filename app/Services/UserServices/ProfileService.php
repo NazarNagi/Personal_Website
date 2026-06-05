@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/SanitizerService.php';
 
 class ProfileService
 {
@@ -21,7 +22,7 @@ class ProfileService
     public function saveProfile($user_id, $data, array $files = [])
     {
         $title         = trim($data['title'] ?? '');
-        $about_info    = trim($data['about_info'] ?? '');
+        $about_info    = isset($data['about_info']) ? SanitizerService::cleanHtml($data['about_info']) : '';
         $contact_email = trim($data['contact_email'] ?? '');
         $github_username = trim($data['github_username'] ?? '');
 

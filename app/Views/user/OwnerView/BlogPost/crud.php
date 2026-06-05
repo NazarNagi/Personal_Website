@@ -12,6 +12,20 @@ require_once __DIR__ . '/../../../../Models/ModelsRepository/BlogRepository.php'
 $blogRepo = new BlogRepository($pdo);
 $blogs = $blogRepo->findByUser($_SESSION['user_id'] ?? 0);
 
+require_once __DIR__ . '/../../../../Models/ModelsRepository/ProjectRepository.php';
+$projectRepo = new ProjectRepository($pdo);
+$projects = $projectRepo->findByUser($_SESSION['user_id'] ?? 0);
+
+require_once __DIR__ . '/../../../../Models/ModelsRepository/PivotRepository.php';
+$pivotRepo = new PivotRepository($pdo);
+$mentionedProjectIds = [];
+if ($isEdit) {
+    $mentioned = $pivotRepo->listMentionedProjects($post->getPostId());
+    foreach ($mentioned as $m) {
+        $mentionedProjectIds[] = $m->getProjectId();
+    }
+}
+
 if (empty($blogs)) {
     header("Location: index.php?action=dashboard&page=blogs&error=" . urlencode("You must create a Blog Feed before you can write a Post."));
     exit;
@@ -115,6 +129,33 @@ function escPost($val)
                         }
                         ?>
                         <input type="datetime-local" id="published_at" name="published_at" value="<?= $pubAt ?>" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mentions & Connections -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-5 pb-2 border-b border-gray-100">Mentions & Connections</h3>
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Mention Projects</label>
+                        <p class="text-xs text-gray-500 mb-3">Select any projects you'd like to link to this blog post. They will appear at the end of the article.</p>
+                        
+                        <?php if (empty($projects)): ?>
+                            <p class="text-sm text-gray-500 italic">No projects found. Create a project first to mention it here.</p>
+                        <?php else: ?>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-60 overflow-y-auto p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                                <?php foreach ($projects as $p): ?>
+                                    <label class="flex items-start space-x-3 cursor-pointer">
+                                        <input type="checkbox" name="mentioned_projects[]" value="<?= $p->getProjectId() ?>" <?= in_array($p->getProjectId(), $mentionedProjectIds) ? 'checked' : '' ?> class="mt-1 w-4 h-4 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500">
+                                        <div class="flex flex-col">
+                                            <span class="text-sm font-medium text-gray-900"><?= htmlspecialchars($p->getName()) ?></span>
+                                            <span class="text-xs text-gray-500 line-clamp-1"><?= htmlspecialchars(strip_tags($p->getDescription() ?? '')) ?></span>
+                                        </div>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>

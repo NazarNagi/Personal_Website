@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../Models/ModelsRepository/ProjectRepository.php';
 require_once __DIR__ . '/../../Models/ModelsRepository/MediaRepository.php';
 require_once __DIR__ . '/../../Models/ModelsRepository/PivotRepository.php';
 require_once __DIR__ . '/../../Models/Project.php';
+require_once __DIR__ . '/SanitizerService.php';
 
 /**
  * Service layer for project-related domain logic.
@@ -40,7 +41,7 @@ class ProjectServices
 
         $sanitized = [
             'name' => $name,
-            'description' => isset($data['description']) ? trim($data['description']) : null,
+            'description' => isset($data['description']) ? SanitizerService::cleanHtml($data['description']) : null,
             'repository_url' => isset($data['repository_url']) ? filter_var(trim($data['repository_url']), FILTER_SANITIZE_URL) : null,
             'live_url' => isset($data['live_url']) ? filter_var(trim($data['live_url']), FILTER_SANITIZE_URL) : null,
             'start_date' => isset($data['start_date']) ? trim($data['start_date']) : null,

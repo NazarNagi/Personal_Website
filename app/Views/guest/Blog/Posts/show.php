@@ -85,6 +85,20 @@ if (!function_exists('assetUrl')) {
                 <?php endif; ?>
             </div>
         <?php endif; ?>
+
+        <?php if (!empty($mentionedProjects)): ?>
+            <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--color-border);">
+                <h3 style="font-size: 1.5rem; color: var(--color-text-main); margin-bottom: 1.5rem;">Mentioned Projects</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;">
+                    <?php foreach ($mentionedProjects as $project): ?>
+                        <a href="<?php echo frontControllerUrl(['action' => 'project_show', 'id' => $project->getProjectId()]); ?>" style="text-decoration: none; color: inherit; display: block; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 1.25rem; transition: transform 0.2s, box-shadow 0.2s; background: var(--color-surface);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='var(--shadow-md)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
+                            <h4 style="margin: 0 0 0.5rem 0; font-size: 1.1rem; color: var(--color-primary);"><?php echo htmlspecialchars($project->getName()); ?></h4>
+                            <p style="margin: 0; font-size: 0.9rem; color: var(--color-text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;"><?php echo htmlspecialchars(strip_tags($project->getDescription() ?? '')); ?></p>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
     </main>
 
     <?php require_once __DIR__ . '/../../../partials/_footer.php'; ?>

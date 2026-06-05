@@ -6,6 +6,7 @@
         "ext-json": "*",
         "ext-session": "*",
         "ext-ctype": "*",
-        "ext-mbstring": "*"
+        "ext-mbstring": "*",
+        "ezyang/htmlpurifier": "^4.19"
     }
 }

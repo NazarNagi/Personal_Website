@@ -342,6 +342,15 @@ class PivotRepository
             ':projectId' => $projectId
         ]);
     }
+
+    // unmentionAllProjectsFromPost(postId)
+    public function unmentionAllProjectsFromPost($postId)
+    {
+        $sql = 'DELETE FROM post_project_mention WHERE post_id = :postId';
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([':postId' => $postId]);
+    }
     // listMentionedProjects(postId)
     public function listMentionedProjects($postId)
     {
