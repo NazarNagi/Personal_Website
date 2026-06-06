@@ -480,10 +480,20 @@ select:focus {
 @media (max-width: 700px) {
     .page {
         margin: 22px auto;
+        width: 100%;
+        padding: 0 16px;
     }
 
     .card {
         padding: 20px;
+    }
+
+    .auth-card {
+        margin: 15px auto;
+    }
+
+    input, select, .btn {
+        min-height: 48px;
     }
 
     .dashboard-header {

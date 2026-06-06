@@ -613,19 +613,46 @@ a {
     color: var(--color-text-muted);
 }
 
-/* Responsive */
+.mobile-menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-main);
+    padding: 0.5rem;
+}
+
 @media (max-width: 768px) {
+    .mobile-menu-toggle {
+        display: block;
+    }
+
     .site-nav {
         flex-wrap: wrap;
         padding: 1rem;
     }
 
-    .nav-links {
-        order: 3;
+    .nav-links, .nav-actions {
+        display: none;
+    }
+
+    .site-nav.mobile-menu-active .nav-links,
+    .site-nav.mobile-menu-active .nav-actions {
+        display: flex;
+        flex-direction: column;
         width: 100%;
-        justify-content: space-between;
+        gap: 1rem;
         margin-top: 1rem;
-        overflow-x: auto;
+        order: 3;
+    }
+
+    .nav-link {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
     }
 
     .card-horizontal-header {
@@ -640,5 +667,9 @@ a {
     .cert-card {
         flex-direction: column;
         gap: 1rem;
+    }
+
+    .hero-title {
+        font-size: 2rem;
     }
 }

@@ -15,6 +15,7 @@
 <body>
 
     <!-- Sidebar Layout -->
+    <div class="sidebar-overlay"></div>
     <aside>
         <div class="logo">Admin Panel</div>
         <a href="?action=dashboard&page=dashboard" class="<?= $page === 'dashboard' ? 'active' : '' ?>">Dashboard
@@ -33,6 +34,11 @@
     <!-- Main Content Area -->
     <main>
         <div class="header">
+            <button class="sidebar-toggle" aria-label="Toggle Sidebar">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+            </button>
             <!-- Dynamic Title based on the active tab -->
             <h1><?= htmlspecialchars($title) ?></h1>
             <div class="top-nav">
@@ -98,9 +104,9 @@
                 </div>
 
                 <!-- Update Forms -->
-                <div style="flex: 2; min-width: 400px; display: flex; flex-direction: column; gap: 20px;">
+                <div style="flex: 2; min-width: 250px; display: flex; flex-direction: column; gap: 20px;">
                     <!-- Portfolio Profile Info -->
-                    <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); box-sizing: border-box; max-width: 100%; overflow: hidden;">
                         <h3 style="margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px;">
                             Portfolio Profile Settings</h3>
                         <form action="index.php?action=store_profile" method="POST" enctype="multipart/form-data">
@@ -176,7 +182,7 @@
 
                     <!-- Update Account Info -->
                     <div
-                        style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); box-sizing: border-box; max-width: 100%;">
                         <h3
                             style="margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px;">
                             Account Settings</h3>
@@ -202,7 +208,7 @@
 
                     <!-- Change Password -->
                     <div
-                        style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); box-sizing: border-box; max-width: 100%;">
                         <h3
                             style="margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px;">
                             Update Password</h3>
@@ -235,10 +241,11 @@
             </div>
 
         <?php elseif ($page === 'projects'): ?>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div class="section-header">
                 <p>Showing all database records for: <strong>Projects</strong></p>
                 <a href="index.php?action=create&entity=project" class="btn btn-primary">+ Create New Project</a>
             </div>
+            <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
@@ -285,12 +292,14 @@
                     <?php endif; ?>
                 </tbody>
             </table>
+            </div>
 
         <?php elseif ($page === 'certifications'): ?>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div class="section-header">
                 <p>Showing all database records for: <strong>Certifications</strong></p>
                 <a href="index.php?action=create&entity=certification" class="btn btn-primary">+ Add New Certification</a>
             </div>
+            <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
@@ -345,12 +354,13 @@
                     <?php endif; ?>
                 </tbody>
             </table>
+            </div>
 
         <?php elseif ($page === 'blogs'): ?>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div class="section-header">
                 <p>Showing all database records for: <strong>Blogs & Posts</strong></p>
-                <div>
-                    <a href="index.php?action=create&entity=blog" class="btn btn-sm"
+                <div class="section-actions">
+                    <a href="index.php?action=create&entity=blog" class="btn"
                         style="background:#e2e6ea; color:#333;">+ Create Blog Feed</a>
                     <?php if (empty($blogs)): ?>
                         <span class="btn btn-primary" style="opacity: 0.5; cursor: not-allowed;"
@@ -360,6 +370,7 @@
                     <?php endif; ?>
                 </div>
             </div>
+            <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
@@ -447,12 +458,13 @@
                     <?php endif; ?>
                 </tbody>
             </table>
+            </div>
 
         <?php elseif ($page === 'courses'): ?>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div class="section-header">
                 <p>Showing all database records for: <strong>Courses & Lectures</strong></p>
-                <div>
-                    <a href="index.php?action=create&entity=course" class="btn btn-sm"
+                <div class="section-actions">
+                    <a href="index.php?action=create&entity=course" class="btn"
                         style="background:#e2e6ea; color:#333;">+ Create Course</a>
                     <?php if (empty($courses)): ?>
                         <span class="btn btn-primary" style="opacity: 0.5; cursor: not-allowed;"
@@ -462,6 +474,7 @@
                     <?php endif; ?>
                 </div>
             </div>
+            <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
@@ -537,12 +550,14 @@
                     <?php endif; ?>
                 </tbody>
             </table>
+            </div>
 
         <?php elseif ($page === 'media'): ?>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div class="section-header">
                 <p>Showing all database records for: <strong>Media</strong></p>
                 <a href="index.php?action=create&entity=media" class="btn btn-primary">+ Upload Media</a>
             </div>
+            <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
@@ -597,11 +612,13 @@
                     <?php endif; ?>
                 </tbody>
             </table>
+            </div>
 
         <?php elseif ($page === 'messages'): ?>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <p>Showing all database records for: <strong>Contact Messages</strong></p>
             </div>
+            <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
@@ -652,11 +669,31 @@
                     <?php endif; ?>
                 </tbody>
             </table>
+            </div>
 
         <?php endif; ?>
 
     </main>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggleBtn = document.querySelector('.sidebar-toggle');
+            const sidebar = document.querySelector('aside');
+            const overlay = document.querySelector('.sidebar-overlay');
+
+            if (toggleBtn && sidebar && overlay) {
+                toggleBtn.addEventListener('click', function() {
+                    sidebar.classList.toggle('active');
+                    overlay.classList.toggle('active');
+                });
+
+                overlay.addEventListener('click', function() {
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('active');
+                });
+            }
+        });
+    </script>
 </body>
 
 </html>

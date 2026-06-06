@@ -72,6 +72,11 @@ if (!$isSystemLanding && empty($navbarLogo) && !empty($portfolioUsername)) {
 <?php if ($isSystemLanding): ?>
     <nav class="home-nav">
         <a href="<?= frontControllerUrl() ?>" class="logo">Portfolify</a>
+        <button class="mobile-menu-toggle" aria-label="Toggle menu">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+        </button>
         <div class="nav-links">
             <a href="#home">Home</a>
             <a href="#features">Features</a>
@@ -122,6 +127,11 @@ if (!$isSystemLanding && empty($navbarLogo) && !empty($portfolioUsername)) {
             <?php endif; ?>
             <?= htmlspecialchars($displayName) ?>
         </a>
+        <button class="mobile-menu-toggle" aria-label="Toggle menu">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+        </button>
         <div class="nav-links">
             <a href="<?= htmlspecialchars($portfolioBaseUrl) ?>" class="nav-link <?= $isHomeActive ? 'active' : '' ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -226,3 +236,25 @@ if (!$isSystemLanding && empty($navbarLogo) && !empty($portfolioUsername)) {
         </div>
     </nav>
 <?php endif; ?>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleButtons = document.querySelectorAll('.mobile-menu-toggle');
+        toggleButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const nav = this.closest('nav');
+                nav.classList.toggle('mobile-menu-active');
+            });
+        });
+
+        const navLinks = document.querySelectorAll('.nav-links a, .nav-actions a');
+        navLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                const nav = this.closest('nav');
+                if (nav && nav.classList.contains('mobile-menu-active')) {
+                    nav.classList.remove('mobile-menu-active');
+                }
+            });
+        });
+    });
+</script>

@@ -45,12 +45,12 @@ $portfolioUrl = frontControllerUrl(['url' => $_SESSION['username']]);
             <h2 style="margin: 0 0 0.5rem 0; font-size: 1.5rem;">Welcome back, <?php echo htmlspecialchars($_SESSION['username']); ?>! 👋</h2>
             <p style="margin: 0; color: #64748b;">Here is what's happening with your portfolio today.</p>
         </div>
-        <div style="background: #f8fafc; padding: 1rem 1.5rem; border-radius: 6px; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 1rem;">
-            <div>
+        <div style="background: #f8fafc; padding: 1rem 1.5rem; border-radius: 6px; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; max-width: 100%;">
+            <div style="flex: 1; min-width: 0;">
                 <div style="font-size: 0.8rem; text-transform: uppercase; color: #64748b; font-weight: 600; margin-bottom: 0.25rem;">Your Live Portfolio</div>
-                <a href="<?= htmlspecialchars($portfolioUrl) ?>" target="_blank" style="color: #3b82f6; text-decoration: none; font-weight: 500; font-family: monospace;"><?= htmlspecialchars($portfolioUrl) ?></a>
+                <a href="<?= htmlspecialchars($portfolioUrl) ?>" target="_blank" style="color: #3b82f6; text-decoration: none; font-weight: 500; font-family: monospace; word-break: break-all; display: block;"><?= htmlspecialchars($portfolioUrl) ?></a>
             </div>
-            <a href="<?= htmlspecialchars($portfolioUrl) ?>" target="_blank" class="btn btn-primary" style="padding: 0.5rem 1rem;">View Live</a>
+            <a href="<?= htmlspecialchars($portfolioUrl) ?>" target="_blank" class="btn btn-primary" style="padding: 0.5rem 1rem; white-space: nowrap;">View Live</a>
         </div>
     </div>
 
@@ -94,7 +94,7 @@ $portfolioUrl = frontControllerUrl(['url' => $_SESSION['username']]);
     </div>
 
     <!-- Bottom Row: Quick Actions & Recent Activity -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
         
         <!-- Quick Actions -->
         <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
